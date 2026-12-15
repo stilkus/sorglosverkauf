@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -58,9 +58,9 @@
   "mainEntity": [
     {"@type": "Question", "name": "Wie läuft der Verkauf ab?", "acceptedAnswer": {"@type": "Answer", "text": "Sie füllen das Formular aus, wir melden uns mit einem Angebot. Wenn Sie zusagen, machen wir einen Termin zur Übergabe. Dort prüfen wir das Auto kurz, Sie unterschreiben den Kaufvertrag und bekommen das Geld."}},
     {"@type": "Question", "name": "Kaufen Sie auch Autos ohne TÜV oder mit Unfallschaden?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, grundsätzlich auch defekte Fahrzeuge, Unfallwagen und Autos ohne gültigen TÜV. Der Zustand fließt in den Preis ein. Beschreiben Sie ihn deshalb möglichst genau und schicken Sie Fotos mit."}},
-    {"@type": "Question", "name": "Wie schnell bekomme ich ein Angebot?", "acceptedAnswer": {"@type": "Answer", "text": "Wir melden uns [Zeitraum festlegen, z. B. innerhalb eines Werktags]. Mit vollständigen Angaben und Fotos geht es schneller."}},
-    {"@type": "Question", "name": "Wie werde ich bezahlt?", "acceptedAnswer": {"@type": "Answer", "text": "Der Kaufpreis wird bei der Übergabe bezahlt [bar oder Überweisung, bitte bestätigen]. Den genauen Ablauf besprechen wir vorher mit Ihnen."}},
-    {"@type": "Question", "name": "Wer meldet das Auto ab?", "acceptedAnswer": {"@type": "Answer", "text": "Wir helfen Ihnen dabei. [Genau beschreiben: Wer meldet ab, bis wann, was kostet es?]"}},
+    {"@type": "Question", "name": "Wie schnell bekomme ich ein Angebot?", "acceptedAnswer": {"@type": "Answer", "text": "Wir melden uns innerhalb eines Werktags. Mit vollständigen Angaben und Fotos geht es schneller."}},
+    {"@type": "Question", "name": "Wie werde ich bezahlt?", "acceptedAnswer": {"@type": "Answer", "text": "Der Kaufpreis wird in bar bei der Übergabe bezahlt. Den genauen Ablauf besprechen wir vorher mit Ihnen."}},
+    {"@type": "Question", "name": "Wer meldet das Auto ab?", "acceptedAnswer": {"@type": "Answer", "text": "Wir Ã¼bernehmen die Abmeldung beim StraÃŸenverkehrsamt kostenlos fÃ¼r Sie."}},
     {"@type": "Question", "name": "Welche Unterlagen brauche ich?", "acceptedAnswer": {"@type": "Answer", "text": "Zulassungsbescheinigung Teil I und Teil II (Fahrzeugschein und Fahrzeugbrief), Ihren Personalausweis, alle Schlüssel und, falls vorhanden, Serviceheft und TÜV-Bericht."}},
     {"@type": "Question", "name": "Was passiert mit meinen Daten?", "acceptedAnswer": {"@type": "Answer", "text": "Wir verwenden Ihre Angaben nur für Ihre Anfrage. Mehr steht in der Datenschutzerklärung. Analyse-Dienste laufen nur, wenn Sie zustimmen."}}
   ]
@@ -77,12 +77,6 @@
   </defs>
 </svg>
 
-<div class="strip" role="region" aria-label="Kontaktleiste">
-  <div class="wrap">
-    <span class="adr">Autoankauf in Nürnberg und Umgebung</span>
-    <span class="hrs"><span class="ph">[Mo–Fr 00:00–00:00 Uhr]</span></span>
-    <span>Telefon: <span class="ph">[Telefonnummer]</span></span>
-  </div>
 </div>
 
 <header class="site-header" id="top">
@@ -126,10 +120,10 @@
       <p class="hero-lead">Sie tragen die Daten Ihres Autos ein, wir melden uns mit einem Preis. Egal ob Kombi, Kleinwagen oder Unfallwagen, mit oder ohne TÜV.</p>
       <div class="hero-cta">
         <a class="btn btn-cta" href="#anfrage" data-focus-wizard>Angebot anfragen</a>
-        <span class="or">oder anrufen: <span class="ph">[Telefonnummer]</span></span>
+        <span class="or">oder anrufen: <a href="tel:+491774332416">+49 177 4332416</a></span>
       </div>
       <!-- Zusagen stammen von der alten Seite und müssen vom Betreiber bestätigt werden (TODO.md). -->
-      <p class="hero-small">Das Angebot ist kostenlos und unverbindlich. Wenn Sie zusagen, holen wir das Auto ab und bezahlen bei der Übergabe <span class="ph">[bitte bestätigen]</span>.</p>
+      <p class="hero-small">Das Angebot ist kostenlos und unverbindlich. Wenn Sie zusagen, holen wir das Auto ab und bezahlen bar bei der Übergabe.</p>
     </div>
   </div>
 </section>
@@ -332,7 +326,7 @@
         <p>Eine Bestätigung geht an <strong id="successMail">Ihre E-Mail-Adresse</strong>.<span id="confirmWarn" hidden> Die Bestätigungs-E-Mail konnte gerade nicht verschickt werden – Ihre Anfrage ist trotzdem sicher bei uns.</span></p>
         <ol>
           <li>Wir sehen uns Ihre Angaben und Fotos an.</li>
-          <li>Sie bekommen ein unverbindliches Angebot <span class="ph">[Zeitraum, z. B. innerhalb eines Werktags]</span>.</li>
+          <li>Sie bekommen ein unverbindliches Angebot innerhalb eines Werktags.</li>
           <li>Wenn es passt, machen wir einen Termin für die Übergabe.</li>
         </ol>
         <p><a id="dankeLink" class="btn btn-line btn-sm" href="danke.php">Bestätigungsseite öffnen</a></p>
@@ -354,8 +348,8 @@
       <h2 id="h-ablauf">So läuft der Verkauf</h2>
       <ol class="flow-list">
         <li><span class="n">01</span><div><h3>Angaben machen</h3><p>Sie tragen Marke, Modell, Baujahr, Kilometerstand und Zustand ein. Mit HSN und TSN aus dem Fahrzeugschein geht es schneller. Fotos helfen uns, sind aber keine Pflicht.</p></div></li>
-        <li><span class="n">02</span><div><h3>Angebot bekommen</h3><p>Wir sehen uns Ihre Angaben an und melden uns <span class="ph">[Zeitraum festlegen]</span> mit einem Preis. Sie müssen nicht zusagen.</p></div></li>
-        <li><span class="n">03</span><div><h3>Auto übergeben</h3><p>Wenn der Preis passt, machen wir einen Termin. Wir sehen uns das Auto an, Sie unterschreiben den Kaufvertrag und bekommen Ihr Geld <span class="ph">[Zahlungsart bestätigen]</span>. Die Abmeldung klären wir mit Ihnen zusammen.</p></div></li>
+        <li><span class="n">02</span><div><h3>Angebot bekommen</h3><p>Wir sehen uns Ihre Angaben an und melden uns innerhalb eines Werktags mit einem Preis. Sie müssen nicht zusagen.</p></div></li>
+        <li><span class="n">03</span><div><h3>Auto übergeben</h3><p>Wenn der Preis passt, machen wir einen Termin. Wir sehen uns das Auto an, Sie unterschreiben den Kaufvertrag und bekommen Ihr Geld in bar. Die Abmeldung klären wir mit Ihnen zusammen.</p></div></li>
       </ol>
     </div>
   </div>
@@ -403,10 +397,10 @@
     <div class="svc-grid">
       <div><p class="kicker">Leistungen</p><h2 id="h-leist">Das übernehmen wir</h2></div>
       <dl class="svc-list">
-        <div><dt>Abholung</dt><dd>Fährt das Auto nicht mehr, holen wir es ab. Das kostet Sie nichts <span class="ph">[Einzugsgebiet bestätigen]</span>.</dd></div>
-        <div><dt>Bezahlung</dt><dd>Sie bekommen den vereinbarten Preis bei der Übergabe <span class="ph">[bar / Überweisung bestätigen]</span>.</dd></div>
-        <div><dt>Abmeldung und Papiere</dt><dd>Wir helfen bei der Abmeldung und beim Kaufvertrag, damit nichts vergessen wird <span class="ph">[Umfang bestätigen]</span>.</dd></div>
-        <div><dt>Ein klarer Preis</dt><dd>Was wir Ihnen anbieten, gilt. Abzüge nennen wir vorher, nicht erst bei der Übergabe <span class="ph">[bitte bestätigen]</span>.</dd></div>
+        <div><dt>Abholung</dt><dd>Fährt das Auto nicht mehr, holen wir es ab. Das ist in Nürnberg und Umgebung kostenlos.</dd></div>
+        <div><dt>Bezahlung</dt><dd>Sie bekommen den vereinbarten Preis in bar bei der Übergabe.</dd></div>
+        <div><dt>Abmeldung und Papiere</dt><dd>Wir helfen bei der Abmeldung und beim Kaufvertrag, damit nichts vergessen wird. Die Abmeldung beim Straßenverkehrsamt übernehmen wir für Sie – kostenlos.</dd></div>
+        <div><dt>Ein klarer Preis</dt><dd>Was wir Ihnen anbieten, gilt. Abzüge nennen wir vorher, nicht erst bei der Übergabe.</dd></div>
       </dl>
     </div>
   </div>
@@ -425,7 +419,7 @@
     <div class="faq-side">
       <p class="kicker">Fragen</p>
       <h2 id="h-faq">Häufige Fragen</h2>
-      <p>Etwas anderes? Rufen Sie an: <span class="ph">[Telefonnummer]</span></p>
+      <p>Etwas anderes? Rufen Sie an: <a href="tel:+491774332416">+49 177 4332416</a></p>
       <figure class="faq-photo">
         <img src="assets/img/unterschrift-papiere-700.webp" width="700" height="1049" loading="lazy" decoding="async" alt="Hand mit Stift beim Unterschreiben eines Dokuments auf einem Holztisch">
         <figcaption>Am Ende steht ein Kaufvertrag, den beide Seiten unterschreiben.</figcaption>
@@ -434,9 +428,9 @@
     <div>
       <details><summary>Wie läuft der Verkauf ab?</summary><div class="ans"><p>Sie füllen das Formular aus, wir melden uns mit einem Angebot. Wenn Sie zusagen, machen wir einen Termin zur Übergabe. Dort prüfen wir das Auto kurz, Sie unterschreiben den Kaufvertrag und bekommen das Geld.</p></div></details>
       <details><summary>Kaufen Sie auch Autos ohne TÜV oder mit Unfallschaden?</summary><div class="ans"><p>Ja, grundsätzlich auch defekte Fahrzeuge, Unfallwagen und Autos ohne gültigen TÜV. Der Zustand fließt in den Preis ein. Beschreiben Sie ihn deshalb möglichst genau und schicken Sie Fotos mit.</p></div></details>
-      <details><summary>Wie schnell bekomme ich ein Angebot?</summary><div class="ans"><p>Wir melden uns <span class="ph">[Zeitraum festlegen, z. B. innerhalb eines Werktags]</span>. Mit vollständigen Angaben und Fotos geht es schneller.</p></div></details>
-      <details><summary>Wie werde ich bezahlt?</summary><div class="ans"><p>Der Kaufpreis wird bei der Übergabe bezahlt <span class="ph">[bar oder Überweisung, bitte bestätigen]</span>. Den genauen Ablauf besprechen wir vorher mit Ihnen.</p></div></details>
-      <details><summary>Wer meldet das Auto ab?</summary><div class="ans"><p>Wir helfen Ihnen dabei. <span class="ph">[Genau beschreiben: Wer meldet ab, bis wann, was kostet es?]</span></p></div></details>
+      <details><summary>Wie schnell bekomme ich ein Angebot?</summary><div class="ans"><p>Wir melden uns innerhalb eines Werktags. Mit vollständigen Angaben und Fotos geht es schneller.</p></div></details>
+      <details><summary>Wie werde ich bezahlt?</summary><div class="ans"><p>Der Kaufpreis wird in bar bei der Übergabe bezahlt. Den genauen Ablauf besprechen wir vorher mit Ihnen.</p></div></details>
+      <details><summary>Wer meldet das Auto ab?</summary><div class="ans"><p>Wir Ã¼bernehmen die Abmeldung beim StraÃŸenverkehrsamt fÃ¼r Sie â€“ kostenlos und direkt bei der Ãœbergabe.</p></div></details>
       <details><summary>Welche Unterlagen brauche ich?</summary><div class="ans"><p>Zulassungsbescheinigung Teil I und Teil II (Fahrzeugschein und Fahrzeugbrief), Ihren Personalausweis, alle Schlüssel und, falls vorhanden, Serviceheft und TÜV-Bericht.</p></div></details>
       <details><summary>Was passiert mit meinen Daten?</summary><div class="ans"><p>Wir verwenden Ihre Angaben nur für Ihre Anfrage. Mehr steht in der <a href="datenschutz.html">Datenschutzerklärung</a>. Analyse-Dienste laufen nur, wenn Sie zustimmen.</p></div></details>
     </div>
@@ -452,15 +446,15 @@
     <div class="about-copy">
       <p class="kicker">Über uns</p>
       <h2 id="h-about">Wer hinter Sorglosverkauf steht</h2>
-      <p><span class="ph">[Zwei bis drei Sätze vom Inhaber: Name, seit wann es den Ankauf gibt, warum Sie Autos kaufen, was Ihnen bei einem Verkauf wichtig ist. Bitte in eigenen Worten, ohne Floskeln.]</span></p>
+      <p>Ich bin Ibrahiem Morsi, Inhaber von Sorglosverkauf. Seit Jahren kaufen wir in Nürnberg und der Metropolregion Franken Fahrzeuge aller Art an – schnell, fair und transparent. Unsere Kunden kommen aus Nürnberg, Fürth, Erlangen, Schwabach, Herzogenaurach, Forchheim, Roth und Ansbach. Wichtig ist mir ein unkomplizierter Ablauf: Sie bekommen einen verlässlichen Preis und Ihr Geld sofort in bar, und um Abholung, Abmeldung und Papiere kümmern wir uns.</p>
       <dl class="facts">
-        <div><dt>Adresse</dt><dd><span class="ph">[Straße und Hausnummer]</span>, <span class="ph">[PLZ]</span> Nürnberg</dd></div>
-        <div><dt>Telefon</dt><dd><a class="ph" href="tel:+4900000000000">[Telefonnummer]</a></dd></div>
-        <div><dt>WhatsApp</dt><dd><a class="ph" href="https://wa.me/4900000000000" rel="noopener">[WhatsApp-Nummer oder Link]</a></dd></div>
-        <div><dt>E-Mail</dt><dd><span class="ph">[E-Mail-Adresse]</span></dd></div>
-        <div><dt>Zeiten</dt><dd><span class="ph">[Mo–Fr 00:00–00:00 Uhr]</span>, <span class="ph">[Sa 00:00–00:00 Uhr]</span></dd></div>
+        <div><dt>Adresse</dt><dd>Horneckerweg 28, 90408 Nürnberg</dd></div>
+        <div><dt>Telefon</dt><dd><a href="tel:+491774332416">+49 177 4332416</a></dd></div>
+        <div><dt>WhatsApp</dt><dd><a href="https://wa.me/491774332416" rel="noopener">+49 177 4332416</a></dd></div>
+        <div><dt>E-Mail</dt><dd><a href="mailto:info@sorglosverkauf.de">info@sorglosverkauf.de</a></dd></div>
+        <div><dt>Zeiten</dt><dd>Termine nach Vereinbarung</dd></div>
       </dl>
-      <div class="map-ph" role="img" aria-label="Platzhalter für eine Karte"><p><strong>[Karte]</strong><br>Eine Karte (z. B. OpenStreetMap) erst nach Einwilligung laden oder als Bild einbinden.</p></div>
+      <div class="map-ph"><p><strong>Horneckerweg 28, 90408 Nürnberg</strong><br><a href="https://www.openstreetmap.org/search?query=Horneckerweg%2028%2C%2090408%20N%C3%BCrnberg" target="_blank" rel="noopener">Route mit OpenStreetMap planen (öffnet in neuem Tab)</a></p></div>
     </div>
   </div>
 </section>
@@ -502,8 +496,8 @@
 </footer>
 
 <nav class="action-bar" aria-label="Schnellaktionen">
-  <a href="tel:+4900000000000">Anrufen</a>
-  <a href="https://wa.me/4900000000000" rel="noopener">WhatsApp</a>
+  <a href="tel:+491774332416">Anrufen</a>
+  <a href="https://wa.me/491774332416" rel="noopener">WhatsApp</a>
   <a class="go" href="#anfrage" data-focus-wizard>Angebot</a>
 </nav>
 <!-- Platzhalter-Nummern: Vor Livegang echte Rufnummer in tel: und wa.me setzen (TODO.md). -->

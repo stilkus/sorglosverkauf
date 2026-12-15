@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * api/config.example.php
  *
@@ -44,11 +44,11 @@ return [
     'analytics_id' => '', // z. B. 'G-XXXXXXXXXX'
 
     // Öffentliche Kontaktdaten (können von der Seite angezeigt werden; TODO.md)
-    'phone_display' => '[Telefonnummer]',
-    'whatsapp' => '[WhatsApp-Nummer oder Link]',
+    'phone_display' => '+49 177 4332416',
+    'whatsapp' => 'https://wa.me/491774332416',
 
     // Zeitangabe für die Angebots-Zusage in der Kunden-E-Mail (vom Betreiber bestätigen!)
-    'offer_time' => '[Zeitraum festlegen, z. B. innerhalb eines Werktags]',
+    'offer_time' => 'innerhalb eines Werktags',
 
     // Vertrauenswürdige Proxy-IPs (CIDR), z. B. ['203.0.113.0/25'].
     // Nur wenn gesetzt, wird die Client-IP aus X-Forwarded-For gelesen – sonst ausschließlich REMOTE_ADDR.
@@ -64,7 +64,7 @@ return [
 
     // DSGVO: Aufbewahrung der Lead-Sicherungskopien (JSON + Fotos) in Tagen.
     // Ältere Ordner werden beim Eintreffen neuer Anfragen automatisch gelöscht.
-    'lead_retention_days' => 730,
+    'lead_retention_days' => 180,
 
     // Upload-Begrenzungen (serverseitig erzwungen)
     'max_photos' => 5,

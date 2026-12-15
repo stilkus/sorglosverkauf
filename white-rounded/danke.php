@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <?php
 /**
  * danke.php – Bestätigungsseite nach einer erfolgreichen Anfrage.
@@ -36,12 +36,6 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
-<div class="strip" role="region" aria-label="Kontaktleiste">
-  <div class="wrap">
-    <span class="adr">Autoankauf in Nürnberg und Umgebung</span>
-    <span class="hrs"><span class="ph">[Mo–Fr 00:00–00:00 Uhr]</span></span>
-    <span>Telefon: <span class="ph">[Telefonnummer]</span></span>
-  </div>
 </div>
 
 <header class="site-header" id="top">
@@ -81,7 +75,7 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
       <p>Wir sehen uns Ihre Angaben und Fotos an und melden uns mit einem unverbindlichen Angebot. Eine kurze Bestätigung geht an die E-Mail-Adresse, die Sie im Formular angegeben haben.</p>
       <ol>
         <li>Wir sehen uns Ihre Angaben und Fotos an.</li>
-        <li>Sie bekommen ein unverbindliches Angebot <span class="ph">[Zeitraum, z. B. innerhalb eines Werktags]</span>.</li>
+        <li>Sie bekommen ein unverbindliches Angebot innerhalb eines Werktags.</li>
         <li>Wenn es passt, machen wir einen Termin für die Übergabe.</li>
       </ol>
       <p><a class="btn btn-cta" href="/">Zurück zur Startseite</a></p>
@@ -123,8 +117,8 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
 </footer>
 
 <nav class="action-bar" aria-label="Schnellaktionen">
-  <a href="tel:+4900000000000">Anrufen</a>
-  <a href="https://wa.me/4900000000000" rel="noopener">WhatsApp</a>
+  <a href="tel:+491774332416">Anrufen</a>
+  <a href="https://wa.me/491774332416" rel="noopener">WhatsApp</a>
   <a class="go" href="/#anfrage">Angebot</a>
 </nav>
 
