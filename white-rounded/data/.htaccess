@@ -1,0 +1,14 @@
+# Sorglosverkauf - /data/ ist nicht oeffentlich zugaenglich.
+# Enthaelt: HSN/TSN-Index (data/hsn), Lead-Sicherungskopien (data/leads),
+# Rate-Limit-Zhler (data/ratelimit). Kein direkter Zugriff.
+
+# Apache 2.4
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+
+# Fallback Apache 2.2
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

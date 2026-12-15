@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+=====================================================================
+DEMO NOTES – Sorglosverkauf Redesign v4 (Prototyp, nur Design-Update)
+=====================================================================
+DEMO / PLATZHALTER in dieser Datei:
+  - Alle Texte in [eckigen Klammern] (gelb markiert) sind Platzhalter: Telefon, WhatsApp, Adresse,
+    Öffnungszeiten, Karte, Inhaber-Foto und -Text, Rechtsform, Kundenstimmen. Nichts davon ist erfunden oder geprüft.
+  - Kundenstimmen sind reine Platzhalter. KEINE Gesamtbewertung / aggregateRating ohne belegbare Quelle.
+  - HSN/TSN-Daten: nur 10 FIKTIVE Demo-Einträge (DEMO_DB im Skript). Die echte KBA-Datenbank
+    (61.294 Einträge) wird NICHT eingebettet und muss serverseitig abgefragt werden.
+  - Versand ist SIMULIERT (kein Netzwerk, keine E-Mail, keine Speicherung). Fotos bleiben im Browser.
+  - Cookie-Banner: echtes Opt-in-Muster (Analyse standardmäßig AUS), lädt in dieser Demo aber nichts nach.
+  - Impressum/Datenschutz: nur Gerüst. Muss von einem Rechtsanwalt / Datenschutzbeauftragten ergänzt werden.
+  - Service-Versprechen (Barzahlung, kostenlose Abholung, Abmeldung, Angebot in x Stunden) stammen von der
+    alten Seite und MÜSSEN vom Betreiber bestätigt werden, bevor sie live gehen.
+  - Fotos: Pexels-Lizenz (kostenlos, kommerziell nutzbar). Quellen und Hinweis zur erneuten Prüfung: CREDITS.md.
+    Kennzeichen auf den Fotos wurden unkenntlich gemacht. Eigene Fotos des Betriebs wären besser.
+  - Schriften: Barlow Condensed und Source Sans 3 (beide SIL OFL), lokal in ./fonts. Keine Anfrage an Google.
+
+SERVERSEITIG ZU ERLEDIGEN (vor Livegang):
+  1. E-Mail-Versand per SMTP (z. B. PHPMailer) statt mail(); SPF, DKIM und DMARC für sorglosverkauf.de.
+  2. Bestätigungs-E-Mail an den Kunden (mit Anfragenummer).
+  3. Leads zusätzlich speichern (Datei/DB), damit keine Anfrage verloren geht, wenn Mail ausfällt.
+  4. CR/LF aus ALLEN Werten entfernen, die in Mail-Header/Betreff gelangen (Marke, Modell, Name ...);
+     Select-Werte per Whitelist prüfen; kein htmlspecialchars in Plain-Text-Mails.
+  5. Rate-Limiting serverseitig (IP über REMOTE_ADDR bzw. vertrauenswürdigen Proxy, NICHT blind X-Forwarded-For),
+     CSRF-Token, Honeypot-Feld auswerten (hier: Feld „website"), ggf. Captcha.
+  6. sessions.php (Debug-Seite) löschen; ungenutzte security-config.php entfernen oder wirklich einbinden;
+     Session-Cookies Secure/HttpOnly/SameSite.
+  7. hsn_tsn_db.js aus dem Web-Root verschieben (DB/SQLite/Index außerhalb), API nur mit Lookup nach Schlüssel.
+  8. Analytics erst NACH Einwilligung nachladen (Consent Mode), Datenschutzerklärung anpassen
+     (Analytics, Fotos, technische Daten in der Mail, WhatsApp, Hoster, Mail-Dienst).
+  9. Fotos serverseitig erneut prüfen (Typ per getimagesize, Größe, Anzahl), temporäre Dateien immer löschen.
+ 10. Tracking-Daten (IP, User-Agent, Scroll-Tiefe …) nur erheben, wenn rechtlich begründet und in der DSE genannt.
+=====================================================================
+-->
+<title>Auto verkaufen in Nürnberg: fair, schnell, bar bezahlt | Sorglosverkauf</title>
+<meta name="description" content="Auto verkaufen in Nürnberg. Angaben eintragen, unverbindliches Angebot bekommen, Auto übergeben. Auch mit Unfallschaden, Defekt oder ohne TÜV.">
+<meta name="theme-color" content="#0F2438">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F2438'/%3E%3Crect y='24' width='32' height='5' fill='%231B7A4A'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-weight='700' font-size='22' text-anchor='middle' fill='%23F4F3EE'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/hero-mercedes-kombi-1600.webp" imagesrcset="img/hero-mercedes-kombi-800.webp 800w, img/hero-mercedes-kombi-1600.webp 1600w" imagesizes="(max-width:900px) 100vw, 40vw">
+
+<!-- Ein einziger JSON-LD-Block, nur Platzhalter, bewusst OHNE aggregateRating -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Sorglosverkauf",
+  "description": "Autoankauf in Nürnberg und Umgebung.",
+  "url": "[https://Ihre-Domain.de/]",
+  "telephone": "[Telefonnummer]",
+  "email": "[E-Mail-Adresse]",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "[Straße und Hausnummer]",
+    "postalCode": "[PLZ]",
+    "addressLocality": "Nürnberg",
+    "addressCountry": "DE"
+  },
+  "areaServed": ["Nürnberg", "Fürth", "Erlangen", "Schwabach"],
+  "openingHours": "[Öffnungszeiten eintragen, z. B. Mo-Fr 09:00-18:00]"
+}
+</script>
+
+<style>
+/* Schriften lokal (SIL OFL), siehe LICENSES.md */
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-600.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/source-sans-3-latin-ext-400.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-sans-3-latin-ext-600.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-sans-3-latin-ext-700.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+:root{
+  /* === FARBEN: nur hier ändern. Ruhige Palette: Marine + gedämpftes Blau + Grün (CTA) === */
+  --paper:#FFFFFF; --paper-2:#F3F5F7; --card:#FFFFFF;
+  --ink:#0F2438; --ink-2:#2D4257; --muted:#51606E; --line:#CBD2D6;
+  --brand:#124C78; --brand-tint:#BFD5E6;      /* Blau: Links, Fortschritt, Akzentlinien */
+  --cta:#1B7A4A; --cta-d:#146038; --cta-ink:#FFFFFF;  /* nur für Handlungs-Buttons */
+  --err:#9B1C31;                               /* Fehler: dunkles Weinrot, immer mit Icon und Text */
+  --ph:#FFFFFF; --ph-ink:#2B3238; --ph-line:#6F7881;  /* Platzhalter/Demo-Markierung, neutral */
+  --on-dark:#D3DCE4; --on-dark-line:#3A5068;   /* Text und Linien auf Marine */
+  --ink-rgb:15,36,56;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3",Calibri,"Segoe UI",Arial,sans-serif;
+  --line-strong:#7B8996;
+  /* Radius-Skala v4 */
+  --r-input:12px;   /* Eingaben, Zweit-Buttons */
+  --r-card:20px;    /* Karten, Bilder, Dialoge, Cookie-Banner */
+  --r-panel:24px;   /* Wizard, Hero-Panel */
+  --r-cta:999px;    /* primärer grüner Button */
+  --r-chip:8px;     /* Chips, Marker, Badges */
+  --shadow-1:0 1px 2px rgba(var(--ink-rgb),.05),0 6px 20px rgba(var(--ink-rgb),.06);
+  --r:var(--r-input); --header-h:72px; --pad:clamp(20px,4vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);font-size:1.125rem;line-height:1.55;color:var(--ink);background:var(--paper)}
+img{display:block;max-width:100%;height:auto}
+figure{margin:0}
+h1,h2,h3{font-family:var(--display);font-weight:700;color:var(--ink);margin:0;line-height:1}
+h1{font-size:clamp(3.1rem,1.6rem + 5vw,5.4rem);letter-spacing:-.005em;line-height:.92}
+h2{font-size:clamp(2.3rem,1.5rem + 2.8vw,3.7rem);line-height:.98;letter-spacing:-.005em}
+h3{font-size:1.6rem;font-weight:600;line-height:1.05}
+p{margin:0}
+a{color:var(--ink);text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+.wrap{width:100%;max-width:1200px;margin-inline:auto;padding-inline:var(--pad)}
+.sec{padding-block:clamp(64px,9vw,128px)}
+.kicker{font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.ph{background:var(--ph);color:var(--ph-ink);padding:0 .25em;font-style:normal;border-radius:var(--r-chip);border:1px dashed var(--ph-line);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.strip :focus-visible,.action-bar :focus-visible{outline-color:#fff}
+::selection{background:var(--brand-tint);color:var(--ink)}
+.skip{position:absolute;left:12px;top:-64px;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:200;text-decoration:none;border-radius:var(--r-input)}
+.skip:focus{top:12px}
+
+/* Buttons: weich gerundet */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border:2px solid var(--ink);border-radius:var(--r-input);font:600 1.05rem/1 var(--body);cursor:pointer;text-decoration:none;color:var(--ink);background:transparent;transition:background .12s,color .12s,border-color .12s}
+.btn-cta{background:var(--cta);border-color:var(--cta);color:var(--cta-ink);border-radius:var(--r-cta)}
+.btn-cta:hover{background:var(--cta-d);border-color:var(--cta-d)}
+.btn-line:hover{background:var(--ink);color:var(--paper)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover{background:#000}
+.btn-sm{min-height:46px;padding:0 20px;font-size:.98rem}
+.btn[disabled]{opacity:.6;cursor:progress}
+
+/* Kopf */
+.strip{background:var(--ink);color:var(--on-dark);font-size:.9rem}
+.strip .wrap{display:flex;justify-content:space-between;gap:16px;padding-block:7px}
+.strip a{color:#fff}
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line);height:var(--header-h)}
+.hd{height:100%;display:flex;align-items:center;gap:32px}
+.wm{display:inline-block;text-decoration:none;font-family:var(--display);font-size:2rem;line-height:1;letter-spacing:.01em;text-transform:uppercase;color:var(--ink);padding-bottom:5px;border-bottom:4px solid var(--brand)}
+.wm b{font-weight:700}.wm span{font-weight:600;color:var(--ink-2)}
+.nav{margin-left:auto;display:flex;gap:4px}
+.nav a{text-decoration:none;font-weight:600;font-size:1rem;padding:9px 14px;border-radius:var(--r-input);transition:background .12s}
+.nav a:hover{background:var(--paper-2)}
+.hd-act{display:flex;align-items:center;gap:18px}
+.menu-btn{display:none;align-items:center;justify-content:center;line-height:1;margin-left:auto;min-height:48px;padding:0 18px;border:2px solid var(--ink);background:transparent;font:600 1rem var(--body);border-radius:var(--r-input);cursor:pointer;color:var(--ink)}
+.mnav{display:none}
+
+/* Hero v4: kompaktes, gerundetes Panel. Text links, Foto rechts im Panel */
+.hero{position:relative;width:min(1200px,calc(100% - 2*var(--pad)));margin:20px auto 0;background:var(--ink);color:var(--on-dark);border-radius:var(--r-panel);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,3.5vw,48px);padding:clamp(22px,2.4vw,32px);overflow:hidden;align-items:center}
+.hero-photo{order:2;position:relative;align-self:stretch;margin:0;min-height:260px;border-radius:var(--r-card);overflow:hidden;background:var(--paper-2)}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.hero-in{order:1;position:relative;max-width:none;margin:0;padding:0}
+.hero-copy{position:relative;z-index:1;max-width:620px}
+.hero .kicker{color:var(--on-dark);margin-bottom:10px;font-size:1rem}
+.hero h1{color:#fff;font-size:clamp(2.7rem,1.3rem + 2.6vw,3.6rem);line-height:.95}
+.hero h1 mark{background:none;color:var(--brand-tint);padding:0}
+.hero-lead{margin-top:14px;font-size:1.12rem;line-height:1.45;max-width:30em;color:var(--on-dark)}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:18px}
+.hero-cta .or{font-size:1rem;color:var(--on-dark)}
+.hero-small{margin-top:16px;padding-top:12px;border-top:1px solid var(--on-dark-line);font-size:.95rem;color:var(--on-dark);max-width:34em;line-height:1.4}
+.hero :focus-visible{outline-color:#fff}
+
+/* Anfrage / Wizard */
+.req{background:transparent;border-bottom:0;padding-top:clamp(36px,4vw,56px)}
+.req-grid{display:grid;grid-template-columns:4fr 8fr;gap:clamp(28px,5vw,80px);align-items:start}
+.req-side{position:sticky;top:calc(var(--header-h) + 28px)}
+.req-side p{margin-top:18px;color:var(--ink-2);max-width:24em}
+.req-side ul{margin:22px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.req-side li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.req-side li b{font-family:var(--display);font-size:1.3rem;font-weight:700;line-height:1.2;min-width:1.4em}
+.faq-photo{margin:34px 0 0;max-width:280px}
+.faq-photo img{border-radius:var(--r-card);width:100%}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:8px;line-height:1.35}
+.wizard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--shadow-1);padding:clamp(22px,3.4vw,44px);scroll-margin-top:calc(var(--header-h) + 12px)}
+.wz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;font-size:.95rem;color:var(--muted)}
+.wz-top strong{color:var(--ink);font-weight:600}
+.segs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:32px}
+.segs i{height:8px;background:var(--line);border-radius:999px}
+.segs i.done{background:var(--ink)}
+.segs i.cur{background:var(--brand)}
+.step{animation:in .25s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.step-h{font-size:clamp(1.9rem,1.4rem + 1.6vw,2.5rem);line-height:1}
+.step-h:focus{outline:none}
+.step-sub{color:var(--ink-2);margin:10px 0 24px}
+.field{margin-bottom:18px}
+.field label,.field legend,.lbl{display:block;font-weight:600;font-size:1rem;margin-bottom:6px;padding:0}
+.opt{font-weight:400;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;min-height:54px;padding:12px 16px;border:1.5px solid var(--line-strong);border-radius:var(--r-input);font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;appearance:none;-webkit-appearance:none}
+select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230F2438' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px;padding-right:44px}
+textarea.input{min-height:100px;resize:vertical}
+.input:hover{border-color:var(--ink)}
+.input:focus{outline:3px solid var(--brand-tint);outline-offset:0;border-color:var(--brand)}
+.input[aria-invalid="true"]{border-color:var(--err);border-width:2px}
+.hint{font-size:.9rem;color:var(--muted);margin-top:6px}
+.field-error{display:none;gap:7px;align-items:flex-start;color:var(--err);font-size:.95rem;font-weight:600;margin-top:6px}
+.field-error.show{display:flex}
+.field-error .ico{margin-top:3px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tabs{display:flex;gap:4px;background:var(--paper-2);padding:4px;border-radius:calc(var(--r-input) + 4px);margin-bottom:24px}
+.tab{flex:1;min-height:48px;padding:0 20px;border:0;background:transparent;font:600 1.02rem var(--body);cursor:pointer;color:var(--muted);border-radius:var(--r-input)}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);background:#fff;box-shadow:0 1px 3px rgba(var(--ink-rgb),.14)}
+.note{background:var(--paper);border-left:4px solid var(--brand);border-radius:0 var(--r-input) var(--r-input) 0;padding:12px 16px;font-size:.98rem;color:var(--ink-2);margin-bottom:20px}
+.vehicle-card{border:1.5px solid var(--ink);background:var(--paper);padding:16px 18px;margin-top:16px;border-radius:var(--r-input);animation:in .25s ease both}
+.vehicle-card small{display:block;font-family:var(--display);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-size:.95rem}
+.vehicle-card strong{display:block;font-family:var(--display);font-size:1.7rem;line-height:1.1;font-weight:700}
+.vehicle-card .demo{font-size:.85rem;color:var(--muted)}
+.lookup-msg{margin-top:12px;font-weight:600;font-size:.98rem}
+.lookup-msg.bad{color:var(--err)}
+.search-wrap{margin-bottom:14px}
+.brand-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.brand-btn{min-height:52px;padding:6px 12px;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-input);font:600 .98rem var(--body);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15}
+.brand-btn:hover{border-color:var(--ink)}
+.brand-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.brand-more{margin-top:8px}
+.brand-sel{margin-top:14px;font-weight:600;min-height:1.5em}
+.choice-grid{display:grid;gap:8px}
+.choice-grid.c2{grid-template-columns:1fr 1fr}
+.choice-grid.c3{grid-template-columns:repeat(3,1fr)}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice .box{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:10px 16px;border:1.5px solid var(--line-strong);border-radius:var(--r-input);background:#fff;font-weight:600;line-height:1.2}
+.choice .box small{font-weight:400;font-size:.88rem;color:var(--muted)}
+.choice:hover .box{border-color:var(--ink)}
+.choice input:checked+.box{background:var(--ink);border-color:var(--ink);color:#fff}
+.choice input:checked+.box small{color:var(--on-dark)}
+.choice input:focus-visible+.box{outline:3px solid var(--brand);outline-offset:3px}
+.choice-grid.invalid .box{border-color:var(--err);border-width:2px}
+.drop{border:1.5px dashed var(--line-strong);padding:26px 18px;text-align:center;background:var(--paper);border-radius:var(--r-card)}
+.drop.over{background:var(--brand-tint)}
+.drop p{color:var(--muted);font-size:.95rem;margin-top:8px}
+.previews{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.previews li{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--paper-2);border-radius:var(--r-input);overflow:hidden}
+.previews img{width:100%;height:100%;object-fit:cover}
+.previews button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.previews button .ico{width:13px;height:13px}
+.check{display:flex;gap:12px;align-items:flex-start;font-size:1rem;cursor:pointer}
+.check input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--ink);flex:none;cursor:pointer}
+.link-btn{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
+.link-btn:hover{text-decoration-color:currentColor}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.summary{margin:0;padding:4px 18px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--paper)}
+.summary div{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.summary div:last-child{border-bottom:0}
+.summary dt{color:var(--muted);font-size:.95rem;flex:0 0 34%}
+.summary dd{margin:0;font-weight:600;flex:1;word-break:break-word}
+.summary .edit{flex:none;border:0;background:none;font:600 .95rem var(--body);cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:2px;padding:2px 0}
+.consent-note{font-size:.92rem;color:var(--muted);margin-top:14px}
+.wiz-actions{display:flex;gap:12px;margin-top:30px}
+.wiz-actions .btn{flex:1}
+.wiz-actions .btn-line{flex:0 0 auto}
+.wz-foot{margin-top:16px;font-size:.88rem;color:var(--muted)}
+.demo-flag{background:var(--ph);border:1px dashed var(--ph-line);color:var(--ph-ink);font-weight:700;font-size:.78rem;padding:1px 8px;letter-spacing:.06em;border-radius:var(--r-chip)}
+.success[hidden]{display:none}
+.success{animation:in .3s ease both}
+.success h2{font-size:clamp(2rem,1.5rem + 2vw,3rem)}
+.success h2:focus{outline:none}
+.ref{margin:20px 0;padding:16px 20px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--paper)}
+.ref small{display:block;font-family:var(--display);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ref strong{font-family:var(--display);font-size:2.2rem;letter-spacing:.03em;line-height:1.1}
+.success ol{padding-left:1.3em;margin:18px 0;max-width:34em}
+.success .demo-note{background:var(--ph);border:1.5px dashed var(--ph-line);color:var(--ph-ink);padding:12px 16px;font-size:.95rem;margin:18px 0;border-radius:var(--r-input)}
+
+/* Ablauf */
+.flow-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,6vw,96px);align-items:start}
+.flow-photo{margin:0}
+.flow-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:68% 50%;border-radius:var(--r-card)}
+.flow-list{list-style:none;padding:0;margin:34px 0 0;border-top:1px solid var(--line)}
+.flow-list li{display:grid;grid-template-columns:84px 1fr;gap:8px 20px;padding:28px 0;border-bottom:1px solid var(--line)}
+.flow-list .n{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:.85;color:var(--ink)}
+.flow-list h3{margin-bottom:8px;font-size:1.8rem}
+.flow-list p{color:var(--ink-2);max-width:34em}
+
+/* Ankauf */
+.buy{background:var(--card);border-block:1px solid var(--line)}
+.buy-head{display:grid;grid-template-columns:7fr 5fr;gap:40px;align-items:end;margin-bottom:48px}
+.buy-head p{color:var(--ink-2)}
+.buy-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,5vw,72px);align-items:start}
+.buy-photo{margin:0}
+.buy-photo img{width:100%;border-radius:var(--r-card)}
+.buy-photos{display:grid;grid-template-columns:7fr 5fr;gap:20px;margin-top:40px;align-items:start}
+.buy-photos figure:nth-child(2){margin-top:56px}
+.buy-photos img{width:100%;border-radius:var(--r-card);object-fit:cover}
+.buy-photos figure:nth-child(1) img{aspect-ratio:4/5}
+.buy-photos figure:nth-child(2) img{aspect-ratio:1/1}
+.dl{margin:0;border-top:1px solid var(--line)}
+.dl>div{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.dl dt{font-family:var(--display);font-weight:700;font-size:1.5rem;line-height:1.1}
+.dl dd{margin:0;color:var(--ink-2)}
+
+/* Leistungen */
+.svc-photo{margin:0 0 48px}
+.svc-photo img{width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:var(--r-panel)}
+.svc-grid{display:grid;grid-template-columns:4fr 8fr;gap:clamp(24px,5vw,72px)}
+.svc-list{border-top:1px solid var(--line);margin:0}
+.svc-list>div{padding:24px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:240px 1fr;gap:16px}
+.svc-list dt{font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.05}
+.svc-list dd{margin:0;color:var(--ink-2)}
+
+/* Stimmen */
+.voices{background:var(--paper-2);border-block:1px solid var(--line)}
+.voices-note{border:1.5px dashed var(--ink-2);background:var(--ph);color:var(--ph-ink);border-radius:var(--r-input);padding:14px 18px;margin:24px 0 40px;max-width:760px;font-size:1rem}
+.voices-grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(24px,5vw,80px);align-items:start}
+.voices-grid blockquote{margin:0;padding:8px 0 8px 24px;border-left:4px solid var(--brand);border-radius:2px}
+.voices-grid blockquote p{font-family:var(--display);font-size:clamp(1.8rem,1.3rem + 1.6vw,2.5rem);font-weight:600;line-height:1.1;color:var(--ink)}
+.voices-grid blockquote.small p{font-size:1.2rem;font-family:var(--body);font-weight:400;line-height:1.45;color:var(--ink-2)}
+.voices-grid blockquote+blockquote{margin-top:28px}
+.voices-grid cite{display:block;font-style:normal;font-size:.95rem;color:var(--muted);margin-top:12px}
+.tag{display:inline-block;font-family:var(--display);font-weight:700;letter-spacing:.12em;font-size:.9rem;background:var(--ink);color:#fff;padding:3px 10px;margin-bottom:10px;border-radius:var(--r-chip)}
+
+/* FAQ */
+.faq-grid{display:grid;grid-template-columns:4fr 8fr;gap:clamp(24px,5vw,80px);align-items:start}
+.faq-side p{margin-top:18px;color:var(--ink-2)}
+.faq details{border:1px solid var(--line);border-radius:var(--r-card);background:var(--card);padding:0 24px;margin-bottom:12px;transition:border-color .12s}
+.faq details:hover,.faq details[open]{border-color:var(--line-strong)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font-weight:600;font-size:1.15rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--display);font-size:2rem;line-height:.8;flex:none}
+.faq details[open] summary::after{content:"\2212"}
+.faq .ans{padding:0 0 22px;color:var(--ink-2);max-width:40em}
+
+/* Über uns */
+.about{background:var(--card);border-top:1px solid var(--line)}
+.about-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,6vw,96px);align-items:start}
+.owner{margin:0;aspect-ratio:4/5;border:2px dashed var(--line-strong);background:var(--paper);display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);border-radius:var(--r-card)}
+.about-copy p{margin-top:18px;color:var(--ink-2);max-width:34em}
+.facts{margin:34px 0 0;border-top:1px solid var(--line)}
+.facts>div{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.2}
+.facts dd{margin:0}
+.map-ph{margin-top:34px;aspect-ratio:16/6;border:2px dashed var(--line-strong);background:var(--paper);display:grid;place-items:center;text-align:center;padding:16px;color:var(--muted);font-size:.95rem;border-radius:var(--r-card)}
+
+/* Fuß */
+.site-footer{background:var(--ink);color:var(--on-dark);padding-block:64px 32px;border-radius:var(--r-panel) var(--r-panel) 0 0}
+.site-footer .wm{color:#fff;border-bottom-color:#7FB0D8}.site-footer .wm span{color:var(--on-dark)}
+.foot-grid{display:grid;grid-template-columns:5fr 3fr 3fr;gap:40px;padding-bottom:36px;border-bottom:1px solid var(--on-dark-line)}
+.foot-grid p{margin-top:18px;max-width:28em;font-size:1rem}
+.site-footer h3{font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;margin-bottom:12px;font-weight:600}
+.site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.site-footer a,.site-footer .link-btn{color:var(--on-dark);text-decoration:none}
+.site-footer a:hover,.site-footer .link-btn:hover{color:#fff;text-decoration:underline}
+.site-footer :focus-visible{outline-color:#fff}
+.foot-bot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:22px;font-size:.92rem}
+
+.action-bar{display:none}
+
+/* Cookie: flache Leiste */
+.cookie{position:fixed;z-index:120;left:12px;right:12px;bottom:12px;margin-inline:auto;max-width:1160px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 2px 6px rgba(var(--ink-rgb),.08),0 16px 40px rgba(var(--ink-rgb),.16);padding:22px 0}
+.cookie[hidden]{display:none}
+.ck-in{padding-inline:clamp(20px,3vw,32px)!important;display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:center}
+.cookie h2{font-size:1.7rem}
+.cookie p{font-size:.98rem;color:var(--ink-2);margin-top:6px;max-width:50em}
+.ck-btns{display:flex;gap:10px;flex-wrap:wrap}
+.ck-opts{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+.ck-opts[hidden]{display:none}
+.opt-row{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;max-width:640px}
+.opt-row strong{display:block}
+.opt-row span{color:var(--muted);font-size:.92rem}
+.switch{position:relative;flex:none;width:48px;height:26px}
+.switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.switch i{position:absolute;inset:0;background:var(--line);border:2px solid var(--ink);border-radius:999px}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;background:var(--ink);border-radius:50%;transition:transform .15s}
+.switch input:checked+i{background:var(--brand)}
+.switch input:checked+i::after{transform:translateX(22px)}
+.switch input:disabled{cursor:not-allowed}.switch input:disabled+i{opacity:.55}
+.switch input:focus-visible+i{outline:2px solid var(--ink);outline-offset:3px}
+.ck-status{font-size:.88rem;color:var(--muted);background:var(--paper);padding:8px 12px;border-radius:var(--r-input)}
+.ck-links{display:flex;gap:18px;margin-top:8px;font-size:.95rem}
+
+/* Dialoge */
+dialog{border:1px solid var(--line);border-radius:var(--r-panel);overflow:hidden;box-shadow:0 24px 64px rgba(var(--ink-rgb),.28);padding:0;width:min(720px,calc(100vw - 32px));max-height:min(86vh,820px);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(var(--ink-rgb),.6)}
+.dlg-head{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid var(--line);z-index:1}
+.dlg-head h2{font-size:2rem}
+.dlg-x{min-height:46px;padding:0 18px;border:2px solid var(--ink);background:transparent;cursor:pointer;font:600 .98rem var(--body);border-radius:var(--r-input);color:var(--ink)}
+.dlg-body{padding:24px;overflow:auto}
+.dlg-body h3{margin:24px 0 6px;font-size:1.4rem}
+.dlg-body p,.dlg-body li{color:var(--ink-2);font-size:1rem}
+.dlg-body ul{padding-left:1.2em}
+.legal-warn{background:var(--ph);color:var(--ph-ink);border:1.5px dashed var(--ink-2);border-radius:var(--r-input);padding:14px 16px;font-size:.98rem;margin-bottom:8px}
+.legal-warn p{color:var(--ph-ink)}
+
+/* Responsive */
+@media (max-width:1000px){
+  .nav,.hd-act .btn{display:none}
+  .menu-btn{display:inline-flex}
+  .hd-act{display:none}
+  .mnav{display:block;position:fixed;top:var(--header-h);left:0;right:0;background:var(--paper);border-bottom:2px solid var(--ink);padding:6px var(--pad) 18px;z-index:49;max-height:calc(100vh - var(--header-h));overflow:auto}
+  .mnav[hidden]{display:none}
+  .mnav a{display:block;padding:15px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600;font-size:1.15rem}
+  .strip .hrs{display:none}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:20px;margin-top:12px}
+  .hero-photo{order:2;min-height:0;height:clamp(110px,16vh,150px)}
+  .hero-photo img{object-position:60% 55%}
+  .hero-copy{max-width:none}
+  .req-grid,.flow-grid,.buy-head,.buy-grid,.svc-grid,.voices-grid,.faq-grid,.about-grid{grid-template-columns:1fr}
+  .req-side{position:static}
+  .faq-photo{display:none}
+  .flow-photo img{aspect-ratio:3/2}
+  .buy-head{gap:14px;margin-bottom:32px}
+  .foot-grid{grid-template-columns:1fr 1fr}.foot-grid>div:first-child{grid-column:1/-1}
+  .action-bar{display:grid;grid-template-columns:1fr 1fr 1.2fr;position:fixed;left:0;right:0;bottom:0;border-radius:var(--r-card) var(--r-card) 0 0;overflow:hidden;z-index:60;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+  .action-bar a{display:flex;align-items:center;justify-content:center;min-height:54px;color:#fff;text-decoration:none;font-weight:600;border-right:1px solid var(--on-dark-line)}
+  .action-bar a.go{background:var(--cta);color:var(--cta-ink);border-right:0}
+  body{padding-bottom:56px}
+  .ck-in{grid-template-columns:1fr}
+  .cookie{max-height:85vh;overflow:auto;left:8px;right:8px;bottom:8px;z-index:130}
+}
+@media (max-width:620px){
+  body{font-size:1.06rem}
+  .strip .wrap{justify-content:center}
+  .strip .adr{display:none}
+  .wm{font-size:1.7rem}
+  .brand-grid{grid-template-columns:repeat(2,1fr)}
+  .row2:not(.keep){grid-template-columns:1fr}
+  .choice-grid.c3{grid-template-columns:1fr 1fr}
+  .previews{grid-template-columns:repeat(3,1fr)}
+  .summary div{flex-wrap:wrap}.summary dt{flex:0 0 100%}
+  .flow-list li{grid-template-columns:56px 1fr}.flow-list .n{font-size:2.8rem}
+  .dl>div,.svc-list>div,.facts>div{grid-template-columns:1fr;gap:4px}
+  .buy-photos{grid-template-columns:1fr 1fr;gap:12px}.buy-photos figure:nth-child(2){margin-top:32px}
+  .foot-grid{grid-template-columns:1fr}
+  .hero-cta .btn{width:100%}
+  .faq details{padding:0 18px}
+  .tab{font-size:.95rem}
+  .wizard{padding:22px 18px;border-radius:var(--r-card)}
+  .hero{padding:22px 20px;border-radius:var(--r-card)}
+  .hero h1{font-size:2.6rem}
+  .hero-lead{font-size:1.08rem}
+  .tab{padding:0 10px}
+  .site-footer{border-radius:var(--r-card) var(--r-card) 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+@media print{.site-header,.action-bar,.cookie,.strip{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3L2 21h20zM12 10v5M12 18v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  </defs>
+</svg>
+
+<div class="strip">
+  <div class="wrap">
+    <span class="adr">Autoankauf in Nürnberg und Umgebung</span>
+    <span class="hrs"><span class="ph">[Mo–Fr 00:00–00:00 Uhr]</span></span>
+    <span>Telefon: <span class="ph">[Telefonnummer]</span></span>
+  </div>
+</div>
+
+<header class="site-header" id="top">
+  <div class="wrap hd">
+    <a class="wm" href="#top" aria-label="Sorglosverkauf, zur Startseite"><b>Sorglos</b><span>verkauf</span></a>
+    <nav class="nav" aria-label="Hauptnavigation">
+      <a href="#ablauf">Ablauf</a>
+      <a href="#ankauf">Was wir kaufen</a>
+      <a href="#leistungen">Leistungen</a>
+      <a href="#faq">Fragen</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <div class="hd-act"><a class="btn btn-cta btn-sm" href="#anfrage" data-focus-wizard>Angebot anfragen</a></div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav">Menü</button>
+  </div>
+</header>
+<div class="mnav" id="mobileNav" hidden>
+  <nav aria-label="Mobile Navigation">
+    <a href="#anfrage" data-focus-wizard>Angebot anfragen</a>
+    <a href="#ablauf">Ablauf</a>
+    <a href="#ankauf">Was wir kaufen</a>
+    <a href="#leistungen">Leistungen</a>
+    <a href="#faq">Fragen</a>
+    <a href="#kontakt">Kontakt</a>
+  </nav>
+</div>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" aria-labelledby="h1">
+  <figure class="hero-photo">
+    <img src="img/hero-mercedes-kombi-1600.webp"
+         srcset="img/hero-mercedes-kombi-800.webp 800w, img/hero-mercedes-kombi-1600.webp 1600w"
+         sizes="(max-width:900px) 100vw, 40vw" width="1600" height="1068"
+         alt="Älterer Mercedes-Kombi mit Dachreling, geparkt auf Kopfsteinpflaster neben einem Baum">
+  </figure>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="kicker">Autoankauf Nürnberg</p>
+      <h1 id="h1">Auto verkaufen in Nürnberg. Fair, schnell, <mark>bar bezahlt.</mark></h1>
+      <p class="hero-lead">Sie tragen die Daten Ihres Autos ein, wir melden uns mit einem Preis. Egal ob Kombi, Kleinwagen oder Unfallwagen, mit oder ohne TÜV.</p>
+      <div class="hero-cta">
+        <a class="btn btn-cta" href="#anfrage" data-focus-wizard>Angebot anfragen</a>
+        <span class="or">oder anrufen: <span class="ph">[Telefonnummer]</span></span>
+      </div>
+      <!-- Hinweis: Diese Zusagen stammen von der alten Seite und müssen vom Betreiber bestätigt werden. -->
+      <p class="hero-small">Das Angebot ist kostenlos und unverbindlich. Wenn Sie zusagen, holen wir das Auto ab und bezahlen bei der Übergabe <span class="ph">[bitte bestätigen]</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ANFRAGE / WIZARD -->
+<section class="req sec" id="anfrage" aria-labelledby="h-anfrage">
+  <div class="wrap req-grid">
+    <div class="req-side">
+      <p class="kicker">Anfrage</p>
+      <h2 id="h-anfrage">Was ist Ihr Auto wert?</h2>
+      <p>Sechs kurze Schritte, dann haben wir alles, was wir für ein erstes Angebot brauchen.</p>
+      <ul>
+        <li><b>1</b><span>Fahrzeugschein: Dort stehen HSN und TSN.</span></li>
+        <li><b>2</b><span>Kilometerstand und Baujahr.</span></li>
+        <li><b>3</b><span>Wenn vorhanden: ein paar Fotos.</span></li>
+      </ul>
+    </div>
+
+    <section class="wizard" id="wizard" aria-labelledby="wizTitle">
+      <div id="wizardMain">
+        <div class="wz-top"><strong id="wizTitle">Fahrzeugbewertung</strong><span id="wizCount" aria-live="polite">Schritt 1 von 6: Fahrzeug</span></div>
+        <div class="segs" id="wizProgress" role="progressbar" aria-labelledby="wizTitle" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+        <form id="wizForm" novalidate autocomplete="on">
+          <!-- Honeypot: Bots füllen dieses Feld, Menschen sehen es nicht. Serverseitig: ist es befüllt, Anfrage verwerfen. -->
+          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" id="hpField" tabindex="-1" autocomplete="off"></label></div>
+
+          <div class="step" id="step-1">
+            <h2 class="step-h" tabindex="-1">Um welches Auto geht es?</h2>
+            <p class="step-sub">Mit HSN und TSN geht es am schnellsten. Sonst wählen Sie einfach die Marke.</p>
+            <div class="tabs" role="tablist" aria-label="Fahrzeug bestimmen">
+              <button class="tab" role="tab" id="tab-hsn" aria-selected="true" aria-controls="panel-hsn" type="button">Mit HSN/TSN</button>
+              <button class="tab" role="tab" id="tab-brand" aria-selected="false" aria-controls="panel-brand" tabindex="-1" type="button">Marke wählen</button>
+            </div>
+            <div role="tabpanel" id="panel-hsn" aria-labelledby="tab-hsn">
+              <p class="note">Im Fahrzeugschein (Zulassungsbescheinigung Teil I): <strong>Feld 2.1 ist die HSN</strong>, <strong>Feld 2.2 die TSN</strong>.</p>
+              <div class="row2 keep">
+                <div class="field">
+                  <label for="hsn">HSN <span class="opt">(4 Ziffern)</span></label>
+                  <input class="input" id="hsn" name="hsn" inputmode="numeric" maxlength="4" placeholder="z. B. 0603" autocomplete="off" aria-describedby="e-hsn">
+                </div>
+                <div class="field">
+                  <label for="tsn">TSN <span class="opt">(3 Zeichen)</span></label>
+                  <input class="input" id="tsn" name="tsn" maxlength="3" placeholder="z. B. BDB" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" aria-describedby="e-hsn">
+                </div>
+              </div>
+              <p class="field-error" id="e-hsn" role="alert"></p>
+              <p class="lookup-msg" id="lookupMsg" aria-live="polite"></p>
+              <div class="vehicle-card" id="vehicleCard" hidden>
+                <small>Gefunden</small><strong id="vehicleName"></strong><span class="demo">Demo-Datensatz, die echten Daten kommen später vom Server.</span>
+              </div>
+              <p class="hint">Zum Ausprobieren: <code>0603</code> / <code>BDB</code>, <code>0005</code> / <code>BHM</code>, <code>0588</code> / <code>AAA</code></p>
+            </div>
+            <div role="tabpanel" id="panel-brand" aria-labelledby="tab-brand" hidden>
+              <div class="search-wrap">
+                <label for="brandSearch" class="visually-hidden">Marke suchen</label>
+                <input class="input" id="brandSearch" type="search" placeholder="Marke suchen, z. B. Dacia" autocomplete="off" aria-controls="brandGrid">
+              </div>
+              <div class="brand-grid" id="brandGrid" role="group" aria-label="Automarken"></div>
+              <div class="brand-sel" id="brandSel" aria-live="polite"></div>
+              <p class="field-error" id="e-brand" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="step" id="step-2" hidden>
+            <h2 class="step-h" tabindex="-1">Welches Modell?</h2>
+            <p class="step-sub" id="step2Sub">Tippen Sie das Modell ein oder nehmen Sie einen Vorschlag.</p>
+            <div class="field">
+              <label for="model">Modell</label>
+              <input class="input" id="model" name="model" list="modelList" placeholder="z. B. Golf, A4, 3er" maxlength="60" autocomplete="off" aria-describedby="e-model">
+              <datalist id="modelList"></datalist>
+              <p class="field-error" id="e-model" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="step" id="step-3" hidden>
+            <h2 class="step-h" tabindex="-1">Eckdaten</h2>
+            <p class="step-sub" id="step3Sub">Ein paar Angaben genügen für die erste Einschätzung.</p>
+            <div class="row2">
+              <div class="field">
+                <label for="year">Erstzulassung (Baujahr)</label>
+                <select class="input" id="year" name="year" aria-describedby="e-year"></select>
+                <p class="field-error" id="e-year" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="km">Kilometerstand</label>
+                <input class="input" id="km" name="km" inputmode="numeric" placeholder="z. B. 128000" maxlength="9" autocomplete="off" aria-describedby="e-km">
+                <p class="field-error" id="e-km" role="alert"></p>
+              </div>
+            </div>
+            <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+              <legend>Getriebe</legend>
+              <div class="choice-grid c2" id="gearGrid">
+                <label class="choice"><input type="radio" name="gear" value="Schaltgetriebe"><span class="box">Schaltgetriebe</span></label>
+                <label class="choice"><input type="radio" name="gear" value="Automatik"><span class="box">Automatik</span></label>
+              </div>
+              <p class="field-error" id="e-gear" role="alert"></p>
+            </fieldset>
+            <fieldset class="field" style="border:0;padding:0;margin:0">
+              <legend>Kraftstoff</legend>
+              <div class="choice-grid c3" id="fuelGrid">
+                <label class="choice"><input type="radio" name="fuel" value="Benzin"><span class="box">Benzin</span></label>
+                <label class="choice"><input type="radio" name="fuel" value="Diesel"><span class="box">Diesel</span></label>
+                <label class="choice"><input type="radio" name="fuel" value="Hybrid"><span class="box">Hybrid</span></label>
+                <label class="choice"><input type="radio" name="fuel" value="Elektro"><span class="box">Elektro</span></label>
+                <label class="choice"><input type="radio" name="fuel" value="Autogas (LPG)"><span class="box">Autogas</span></label>
+                <label class="choice"><input type="radio" name="fuel" value="Erdgas (CNG)"><span class="box">Erdgas</span></label>
+              </div>
+              <p class="field-error" id="e-fuel" role="alert"></p>
+            </fieldset>
+          </div>
+
+          <div class="step" id="step-4" hidden>
+            <h2 class="step-h" tabindex="-1">Zustand und Fotos</h2>
+            <p class="step-sub">Je ehrlicher die Angaben, desto verlässlicher das Angebot.</p>
+            <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+              <legend>Wie ist der Zustand?</legend>
+              <div class="choice-grid c2" id="condGrid">
+                <label class="choice"><input type="radio" name="cond" value="Sehr gut"><span class="box">Sehr gut<small>Gepflegt, keine Mängel</small></span></label>
+                <label class="choice"><input type="radio" name="cond" value="Gut"><span class="box">Gut<small>Normale Gebrauchsspuren</small></span></label>
+                <label class="choice"><input type="radio" name="cond" value="Mit Mängeln"><span class="box">Mit Mängeln<small>Reparatur oder TÜV fällig</small></span></label>
+                <label class="choice"><input type="radio" name="cond" value="Unfall oder defekt"><span class="box">Unfall oder defekt<small>Schaden, Motor- oder Getriebeschaden</small></span></label>
+              </div>
+              <p class="field-error" id="e-cond" role="alert"></p>
+            </fieldset>
+            <div class="field">
+              <label for="notes">Anmerkungen <span class="opt">(freiwillig)</span></label>
+              <textarea class="input" id="notes" name="notes" rows="3" maxlength="800" placeholder="z. B. Kratzer an der Stoßstange, TÜV bis 03/2027, Winterreifen dabei"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <span class="lbl" id="photoLbl">Fotos <span class="opt">(freiwillig, bis zu 5)</span></span>
+              <div class="drop" id="drop">
+                <button class="btn btn-line btn-sm" type="button" id="pickBtn" aria-describedby="photoHint">Fotos auswählen</button>
+                <p id="photoHint">oder hierher ziehen. JPG, PNG oder WebP, höchstens 5 MB pro Bild.</p>
+                <input class="visually-hidden" type="file" id="photos" accept="image/jpeg,image/png,image/webp" multiple tabindex="-1" aria-labelledby="photoLbl">
+              </div>
+              <ul class="previews" id="previews" aria-label="Ausgewählte Fotos"></ul>
+              <p class="field-error" id="e-photos" role="alert"></p>
+              <p class="hint">Demo: Die Fotos bleiben in Ihrem Browser und werden nicht hochgeladen.</p>
+            </div>
+          </div>
+
+          <div class="step" id="step-5" hidden>
+            <h2 class="step-h" tabindex="-1">Wie erreichen wir Sie?</h2>
+            <p class="step-sub">Dorthin schicken wir das Angebot.</p>
+            <div class="field">
+              <label for="name">Vor- und Nachname</label>
+              <input class="input" id="name" name="name" autocomplete="name" aria-describedby="e-name">
+              <p class="field-error" id="e-name" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="email">E-Mail-Adresse</label>
+              <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="e-email">
+              <p class="field-error" id="e-email" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="phone">Telefon <span class="opt">(freiwillig, für Rückfragen)</span></label>
+              <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="e-phone">
+              <p class="field-error" id="e-phone" role="alert"></p>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label class="check" for="consent">
+                <input type="checkbox" id="consent" name="consent" aria-describedby="e-consent">
+                <span>Ich habe die <button type="button" class="link-btn" data-open="dlgPrivacy">Datenschutzerklärung</button> gelesen und bin einverstanden, dass Sie meine Angaben zur Bearbeitung meiner Anfrage verwenden.</span>
+              </label>
+              <p class="field-error" id="e-consent" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="step" id="step-6" hidden>
+            <h2 class="step-h" tabindex="-1">Bitte noch einmal prüfen</h2>
+            <p class="step-sub">Stimmt alles? Mit „Ändern“ springen Sie direkt zur Eingabe.</p>
+            <dl class="summary" id="summary"></dl>
+            <p class="consent-note">Ihre Angaben verwenden wir nur für diese Anfrage.</p>
+          </div>
+
+          <div class="wiz-actions" id="wizActions">
+            <button class="btn btn-line" type="button" id="backBtn" hidden>Zurück</button>
+            <button class="btn btn-cta" type="submit" id="nextBtn">Weiter</button>
+          </div>
+        </form>
+        <p class="wz-foot">Kostenlos und unverbindlich. <span class="demo-flag">DEMO</span></p>
+      </div>
+
+      <div class="success" id="success" hidden>
+        <p class="kicker">Anfrage eingegangen</p>
+        <h2 tabindex="-1" id="successH">Danke, wir haben Ihre Anfrage.</h2>
+        <div class="ref"><small>Ihre Anfragenummer</small><strong id="refNo">SV-00000000-000000</strong></div>
+        <p>Eine Bestätigung geht an <strong id="successMail">Ihre E-Mail-Adresse</strong>.</p>
+        <ol>
+          <li>Wir sehen uns Ihre Angaben und Fotos an.</li>
+          <li>Sie bekommen ein unverbindliches Angebot <span class="ph">[Zeitraum, z. B. innerhalb eines Werktags]</span>.</li>
+          <li>Wenn es passt, machen wir einen Termin für die Übergabe.</li>
+        </ol>
+        <p class="demo-note"><strong>Demo:</strong> Es wurde nichts gesendet und nichts gespeichert. In der Live-Version geht die Anfrage per SMTP raus, wird serverseitig gespeichert und die Bestätigungs-E-Mail verschickt.</p>
+        <button class="btn btn-line" type="button" id="againBtn">Neue Anfrage starten</button>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ABLAUF -->
+<section class="sec" id="ablauf" aria-labelledby="h-ablauf">
+  <div class="wrap flow-grid">
+    <figure class="flow-photo">
+      <img src="img/schluesseluebergabe-900.webp" width="900" height="600" loading="lazy" alt="Zwei Männer geben sich die Hand, dabei wird ein Autoschlüssel übergeben">
+      <figcaption>Bei der Übergabe prüfen wir das Auto kurz und klären die Papiere.</figcaption>
+    </figure>
+    <div>
+      <p class="kicker">Ablauf</p>
+      <h2 id="h-ablauf">So läuft der Verkauf</h2>
+      <ol class="flow-list">
+        <li><span class="n">01</span><div><h3>Angaben machen</h3><p>Sie tragen Marke, Modell, Baujahr, Kilometerstand und Zustand ein. Mit HSN und TSN aus dem Fahrzeugschein geht es schneller. Fotos helfen uns, sind aber keine Pflicht.</p></div></li>
+        <li><span class="n">02</span><div><h3>Angebot bekommen</h3><p>Wir sehen uns Ihre Angaben an und melden uns <span class="ph">[Zeitraum festlegen]</span> mit einem Preis. Sie müssen nicht zusagen.</p></div></li>
+        <li><span class="n">03</span><div><h3>Auto übergeben</h3><p>Wenn der Preis passt, machen wir einen Termin. Wir sehen uns das Auto an, Sie unterschreiben den Kaufvertrag und bekommen Ihr Geld <span class="ph">[Zahlungsart bestätigen]</span>. Die Abmeldung klären wir mit Ihnen zusammen.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ANKAUF -->
+<section class="buy sec" id="ankauf" aria-labelledby="h-ankauf">
+  <div class="wrap">
+    <div class="buy-head">
+      <div><p class="kicker">Ankauf</p><h2 id="h-ankauf">Was wir kaufen</h2></div>
+      <p>Fast alles mit vier Rädern, in fast jedem Zustand. Ob wir Ihr Auto nehmen, sehen wir am schnellsten mit Ihren Angaben.</p>
+    </div>
+    <div class="buy-grid">
+      <figure class="buy-photo">
+        <img src="img/kleinwagen-blau-700.webp" width="700" height="933" loading="lazy" alt="Blauer Kleinwagen, seitlich geparkt vor einer hellen Hauswand">
+        <figcaption>Kleinwagen, Kompakte, Kombis, SUVs.</figcaption>
+      </figure>
+      <div>
+        <dl class="dl">
+          <div><dt>Gebrauchtwagen</dt><dd>Alle Marken, jedes Alter. Vom Erstwagen bis zum Familienkombi.</dd></div>
+          <div><dt>Unfallwagen</dt><dd>Auch mit Karosserie- oder Strukturschaden, fahrbereit oder nicht.</dd></div>
+          <div><dt>Ohne TÜV</dt><dd>Eine abgelaufene Plakette ist kein Ausschlussgrund.</dd></div>
+          <div><dt>Defekt</dt><dd>Motorschaden, Getriebeschaden, Elektronik. Beschreiben Sie, was los ist.</dd></div>
+          <div><dt>Export</dt><dd>Fahrzeuge, die im Ausland besser laufen als hier.</dd></div>
+          <div><dt>Transporter</dt><dd>Kastenwagen und Vans, privat oder vom Betrieb.</dd></div>
+          <div><dt>Wohnmobile</dt><dd>Kastenwagen, Teilintegrierte, Alkoven.</dd></div>
+          <div><dt>Oldtimer</dt><dd>Ältere Fahrzeuge mit Geschichte. Gern mit Unterlagen.</dd></div>
+        </dl>
+        <p class="hint" style="margin-top:14px">Motorräder oder Anhänger? <a href="#kontakt">Fragen Sie uns einfach.</a></p>
+        <div class="buy-photos">
+          <figure><img src="img/motor-werkstatt-700.webp" width="700" height="1050" loading="lazy" alt="Hände eines Mechanikers im Motorraum eines Autos"><figcaption>Motor oder Getriebe kaputt? Auch das kaufen wir.</figcaption></figure>
+          <figure><img src="img/unfallschaden-kotfluegel-700.webp" width="700" height="1050" loading="lazy" alt="Schwarz-weiß-Foto eines zerkratzten Kotflügels an einem geparkten Auto"><figcaption>Unfallschaden</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEISTUNGEN -->
+<section class="sec" id="leistungen" aria-labelledby="h-leist">
+  <div class="wrap">
+    <figure class="svc-photo">
+      <img src="img/abholung-abschleppwagen-900.webp" width="900" height="600" loading="lazy" alt="Ein Mann belädt am Straßenrand einen Pick-up auf einen Abschleppwagen">
+    </figure>
+    <div class="svc-grid">
+      <div><p class="kicker">Leistungen</p><h2 id="h-leist">Das übernehmen wir</h2></div>
+      <dl class="svc-list">
+        <div><dt>Abholung</dt><dd>Fährt das Auto nicht mehr, holen wir es ab. Das kostet Sie nichts <span class="ph">[Einzugsgebiet bestätigen]</span>.</dd></div>
+        <div><dt>Bezahlung</dt><dd>Sie bekommen den vereinbarten Preis bei der Übergabe <span class="ph">[bar / Überweisung bestätigen]</span>.</dd></div>
+        <div><dt>Abmeldung und Papiere</dt><dd>Wir helfen bei der Abmeldung und beim Kaufvertrag, damit nichts vergessen wird <span class="ph">[Umfang bestätigen]</span>.</dd></div>
+        <div><dt>Ein klarer Preis</dt><dd>Was wir Ihnen anbieten, gilt. Abzüge nennen wir vorher, nicht erst bei der Übergabe <span class="ph">[bitte bestätigen]</span>.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- STIMMEN (PLATZHALTER) -->
+<section class="voices sec" id="stimmen" aria-labelledby="h-voices">
+  <div class="wrap">
+    <p class="kicker">Kundenstimmen</p>
+    <h2 id="h-voices">Was Kunden sagen</h2>
+    <div class="voices-note" role="note"><strong>Platzhalter, Demo-Inhalt.</strong> Hier gehören nur echte, belegbare Bewertungen hin, zum Beispiel aus dem Google-Unternehmensprofil, mit Quelle und Datum. Keine erfundenen Zitate, keine Gesamtnote ohne Nachweis.</div>
+    <div class="voices-grid">
+      <blockquote><span class="tag">PLATZHALTER</span><p>[Echte Kundenstimme einfügen. Ein bis zwei Sätze, konkret, mit Erlaubnis des Kunden.]</p><cite>[Vorname N.] · [Quelle] · [Datum]</cite></blockquote>
+      <div>
+        <blockquote class="small"><span class="tag">PLATZHALTER</span><p>[Zweite echte Kundenstimme, zum Beispiel zu Abholung oder Abmeldung.]</p><cite>[Vorname N.] · [Quelle] · [Datum]</cite></blockquote>
+        <blockquote class="small"><span class="tag">PLATZHALTER</span><p>[Dritte echte Kundenstimme.]</p><cite>[Vorname N.] · [Quelle] · [Datum]</cite></blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="sec faq" id="faq" aria-labelledby="h-faq">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <p class="kicker">Fragen</p>
+      <h2 id="h-faq">Häufige Fragen</h2>
+      <p>Etwas anderes? Rufen Sie an: <span class="ph">[Telefonnummer]</span></p>
+      <figure class="faq-photo">
+        <img src="img/unterschrift-papiere-700.webp" width="700" height="1049" loading="lazy" alt="Hand mit Stift beim Unterschreiben eines Dokuments auf einem Holztisch">
+        <figcaption>Am Ende steht ein Kaufvertrag, den beide Seiten unterschreiben.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <details><summary>Wie läuft der Verkauf ab?</summary><div class="ans"><p>Sie füllen das Formular aus, wir melden uns mit einem Angebot. Wenn Sie zusagen, machen wir einen Termin zur Übergabe. Dort prüfen wir das Auto kurz, Sie unterschreiben den Kaufvertrag und bekommen das Geld.</p></div></details>
+      <details><summary>Kaufen Sie auch Autos ohne TÜV oder mit Unfallschaden?</summary><div class="ans"><p>Ja, grundsätzlich auch defekte Fahrzeuge, Unfallwagen und Autos ohne gültigen TÜV. Der Zustand fließt in den Preis ein. Beschreiben Sie ihn deshalb möglichst genau und schicken Sie Fotos mit.</p></div></details>
+      <details><summary>Wie schnell bekomme ich ein Angebot?</summary><div class="ans"><p>Wir melden uns <span class="ph">[Zeitraum festlegen, z. B. innerhalb eines Werktags]</span>. Mit vollständigen Angaben und Fotos geht es schneller.</p></div></details>
+      <details><summary>Wie werde ich bezahlt?</summary><div class="ans"><p>Der Kaufpreis wird bei der Übergabe bezahlt <span class="ph">[bar oder Überweisung, bitte bestätigen]</span>. Den genauen Ablauf besprechen wir vorher mit Ihnen.</p></div></details>
+      <details><summary>Wer meldet das Auto ab?</summary><div class="ans"><p>Wir helfen Ihnen dabei. <span class="ph">[Genau beschreiben: Wer meldet ab, bis wann, was kostet es?]</span></p></div></details>
+      <details><summary>Welche Unterlagen brauche ich?</summary><div class="ans"><p>Zulassungsbescheinigung Teil I und Teil II (Fahrzeugschein und Fahrzeugbrief), Ihren Personalausweis, alle Schlüssel und, falls vorhanden, Serviceheft und TÜV-Bericht.</p></div></details>
+      <details><summary>Was passiert mit meinen Daten?</summary><div class="ans"><p>Wir verwenden Ihre Angaben nur für Ihre Anfrage. Mehr steht in der <button type="button" class="link-btn" data-open="dlgPrivacy">Datenschutzerklärung</button>. Analyse-Dienste laufen nur, wenn Sie zustimmen.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ÜBER UNS / KONTAKT -->
+<section class="about sec" id="kontakt" aria-labelledby="h-about">
+  <div class="wrap about-grid">
+    <figure class="owner" role="img" aria-label="Platzhalter für ein Foto des Inhabers">
+      <p><strong>[Foto vom Inhaber oder vom Team]</strong><br>Ein echtes Foto von Ihnen schafft mehr Vertrauen als jedes Stockbild.</p>
+    </figure>
+    <div class="about-copy">
+      <p class="kicker">Über uns</p>
+      <h2 id="h-about">Wer hinter Sorglosverkauf steht</h2>
+      <p><span class="ph">[Zwei bis drei Sätze vom Inhaber: Name, seit wann es den Ankauf gibt, warum Sie Autos kaufen, was Ihnen bei einem Verkauf wichtig ist. Bitte in eigenen Worten, ohne Floskeln.]</span></p>
+      <dl class="facts">
+        <div><dt>Adresse</dt><dd><span class="ph">[Straße und Hausnummer]</span>, <span class="ph">[PLZ]</span> Nürnberg</dd></div>
+        <div><dt>Telefon</dt><dd><span class="ph">[Telefonnummer]</span></dd></div>
+        <div><dt>WhatsApp</dt><dd><span class="ph">[WhatsApp-Nummer oder Link]</span></dd></div>
+        <div><dt>E-Mail</dt><dd><span class="ph">[E-Mail-Adresse]</span></dd></div>
+        <div><dt>Zeiten</dt><dd><span class="ph">[Mo–Fr 00:00–00:00 Uhr]</span>, <span class="ph">[Sa 00:00–00:00 Uhr]</span></dd></div>
+      </dl>
+      <div class="map-ph" role="img" aria-label="Platzhalter für eine Karte"><p><strong>[Karte]</strong><br>Eine Karte (z. B. OpenStreetMap) erst nach Einwilligung laden oder als Bild einbinden.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="wm" href="#top" aria-label="Sorglosverkauf, nach oben"><b>Sorglos</b><span>verkauf</span></a>
+        <p>Autoankauf in Nürnberg und Umgebung.</p>
+      </div>
+      <div>
+        <h3>Seiten</h3>
+        <ul>
+          <li><a href="#anfrage">Angebot anfragen</a></li>
+          <li><a href="#ablauf">Ablauf</a></li>
+          <li><a href="#ankauf">Was wir kaufen</a></li>
+          <li><a href="#faq">Fragen</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Rechtliches</h3>
+        <ul>
+          <li><button type="button" class="link-btn" data-open="dlgImpressum">Impressum</button></li>
+          <li><button type="button" class="link-btn" data-open="dlgPrivacy">Datenschutz</button></li>
+          <li><button type="button" class="link-btn" id="reopenCookie">Cookie-Einstellungen</button></li>
+          <li><button type="button" class="link-btn" data-open="dlgCredits">Bildnachweis</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© <span id="yr">2026</span> Sorglosverkauf · Demo-Entwurf</span>
+      <span id="consentChip"><span id="consentText">Analyse: aus</span></span>
+    </div>
+  </div>
+</footer>
+
+<nav class="action-bar" aria-label="Schnellaktionen">
+  <a href="#kontakt">Anrufen</a>
+  <a href="#kontakt">WhatsApp</a>
+  <a class="go" href="#anfrage" data-focus-wizard>Angebot</a>
+</nav>
+<!-- Platzhalter: In der Live-Version href="tel:+49…" und href="https://wa.me/49…" setzen. -->
+
+<!-- Cookie-Hinweis: echtes Opt-in, Analyse standardmäßig AUS -->
+<section class="cookie" id="cookie" role="dialog" aria-modal="false" aria-labelledby="ckTitle" hidden>
+  <div class="wrap ck-in">
+    <div>
+      <h2 id="ckTitle">Cookies</h2>
+      <p>Diese Seite kommt ohne Tracking aus. Eine optionale Reichweitenmessung würden wir nur mit Ihrer Zustimmung laden. <strong>Im Moment wird nichts nachgeladen.</strong></p>
+      <div class="ck-links"><button type="button" class="link-btn" id="ckToggle" aria-expanded="false" aria-controls="cookieOpts">Einstellungen</button><button type="button" class="link-btn" data-open="dlgPrivacy">Datenschutz</button></div>
+    </div>
+    <div class="ck-btns">
+      <button class="btn btn-ink" type="button" id="ckReject">Nur notwendige</button>
+      <button class="btn btn-ink" type="button" id="ckAccept">Alle akzeptieren</button>
+    </div>
+    <div class="ck-opts" id="cookieOpts" hidden>
+      <div class="opt-row"><div><strong>Notwendig</strong><span>Technisch erforderlich, zum Beispiel Ihre Cookie-Auswahl.</span></div><label class="switch"><span class="visually-hidden">Notwendige Cookies (immer aktiv)</span><input type="checkbox" checked disabled><i></i></label></div>
+      <div class="opt-row"><div><strong>Analyse</strong><span>Reichweitenmessung, zum Beispiel Google Analytics. Standard: aus.</span></div><label class="switch"><span class="visually-hidden">Analyse-Cookies erlauben</span><input type="checkbox" id="ckAnalytics"><i></i></label></div>
+      <p class="ck-status" id="ckStatus">Demo: Auch mit Zustimmung wird in dieser Datei nichts geladen. In der Live-Version käme das Analyse-Skript erst nach der Zustimmung dazu.</p>
+      <div><button class="btn btn-line btn-sm" type="button" id="ckSave" hidden>Auswahl speichern</button></div>
+    </div>
+  </div>
+</section>
+
+<dialog id="dlgImpressum" aria-labelledby="impTitle">
+  <div class="dlg-head"><h2 id="impTitle">Impressum</h2><button class="dlg-x" type="button" data-close>Schließen</button></div>
+  <div class="dlg-body">
+    <div class="legal-warn"><p><strong>Platzhalter.</strong> Die Angaben müssen vom Betreiber vollständig und richtig ergänzt und rechtlich geprüft werden (§ 5 DDG). Nichts davon ist verbindlich.</p></div>
+    <h3>Angaben gemäß § 5 DDG</h3>
+    <p><span class="ph">[Name / Firma und Rechtsform]</span><br><span class="ph">[Straße und Hausnummer]</span><br><span class="ph">[PLZ]</span> Nürnberg</p>
+    <h3>Vertreten durch</h3><p><span class="ph">[Inhaber / Geschäftsführer]</span></p>
+    <h3>Kontakt</h3><p>Telefon: <span class="ph">[Telefonnummer]</span><br>E-Mail: <span class="ph">[E-Mail-Adresse]</span></p>
+    <h3>Registereintrag</h3><p><span class="ph">[Registergericht und Registernummer, falls vorhanden]</span></p>
+    <h3>Umsatzsteuer-ID</h3><p><span class="ph">[USt-IdNr. gemäß § 27a UStG, falls vorhanden]</span></p>
+    <h3>Verantwortlich für den Inhalt</h3><p><span class="ph">[Name und Anschrift, § 18 Abs. 2 MStV]</span></p>
+    <h3>Streitbeilegung</h3><p><span class="ph">[Hinweis zur Verbraucherstreitbeilegung nach VSBG, vom Rechtsanwalt zu formulieren]</span></p>
+  </div>
+</dialog>
+
+<dialog id="dlgPrivacy" aria-labelledby="privTitle">
+  <div class="dlg-head"><h2 id="privTitle">Datenschutzerklärung</h2><button class="dlg-x" type="button" data-close>Schließen</button></div>
+  <div class="dlg-body">
+    <div class="legal-warn"><p><strong>Platzhalter-Gerüst.</strong> Muss von einem Rechtsanwalt oder Datenschutzbeauftragten vervollständigt werden. Die Liste zeigt nur, was die Live-Version inhaltlich abdecken muss.</p></div>
+    <h3>1. Verantwortlicher</h3><p><span class="ph">[Name, Anschrift, Kontakt wie im Impressum]</span></p>
+    <h3>2. Hosting</h3><p><span class="ph">[Hoster nennen, Auftragsverarbeitung, Server-Logfiles, Speicherdauer]</span></p>
+    <h3>3. Anfrageformular</h3>
+    <p>Verarbeitet werden Fahrzeugdaten, Anmerkungen, freiwillige Fotos sowie Name, E-Mail und freiwillig die Telefonnummer. Zweck: Bearbeitung der Anfrage und Angebot. <span class="ph">[Rechtsgrundlage, Empfänger (E-Mail-Dienst), Speicherdauer]</span></p>
+    <h3>4. Technische Daten</h3><p><span class="ph">[Falls IP-Adresse, Browser, Referrer o. Ä. mit der Anfrage übermittelt werden: Zweck, Rechtsgrundlage und Dauer nennen, oder nicht erheben.]</span></p>
+    <h3>5. Cookies und Reichweitenmessung</h3><p>Ohne Zustimmung werden keine Analyse- oder Marketing-Dienste geladen. <span class="ph">[Eingesetzten Dienst, Anbieter, Drittlandübermittlung und Widerruf beschreiben]</span></p>
+    <h3>6. Schriften und externe Inhalte</h3><p>Diese Seite nutzt lokal gespeicherte Schriften und lädt nichts von Drittanbietern nach. <span class="ph">[Falls Karten oder Videos eingebunden werden: ergänzen]</span></p>
+    <h3>7. WhatsApp und Telefon</h3><p><span class="ph">[Hinweise zur Kontaktaufnahme über WhatsApp]</span></p>
+    <h3>8. Ihre Rechte</h3>
+    <ul><li>Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit</li><li>Widerspruch und Widerruf einer Einwilligung mit Wirkung für die Zukunft</li><li>Beschwerde bei einer Aufsichtsbehörde <span class="ph">[zuständige Behörde nennen]</span></li></ul>
+  </div>
+</dialog>
+
+<dialog id="dlgCredits" aria-labelledby="crTitle">
+  <div class="dlg-head"><h2 id="crTitle">Bildnachweis</h2><button class="dlg-x" type="button" data-close>Schließen</button></div>
+  <div class="dlg-body">
+    <p>Fotos von Pexels (Pexels-Lizenz). Kennzeichen sind unkenntlich gemacht. Die Fotos sind Demo-Bilder und sollten später durch eigene ersetzt werden.</p>
+    <ul>
+      <li>Älterer Mercedes-Kombi: Daniel Miller</li>
+      <li>Schlüsselübergabe: Antoni Shkraba</li>
+      <li>Abschleppwagen: Jonathan Reynaga</li>
+      <li>Motor in der Werkstatt: Anna Shvets</li>
+      <li>Kotflügel (Schwarz-Weiß): Uiliam Nörnberg</li>
+      <li>Unterschrift: Mikhail Nilov</li>
+      <li>Blauer Kleinwagen: Pexels-Fotograf, Name vor Livegang ergänzen</li>
+    </ul>
+    <p>Quellen-Links und Lizenzhinweis: siehe CREDITS.md.</p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- DEMO-DATEN (fiktiv, nur zum Ausprobieren) ---------- */
+  var DEMO_DB = {
+    '0603-BDB': { make: 'Volkswagen', model: 'Golf', variant: '1.6 TDI', fuel: 'Diesel' },
+    '0603-BKX': { make: 'Volkswagen', model: 'Polo', variant: '1.0 TSI', fuel: 'Benzin' },
+    '0603-CAD': { make: 'Volkswagen', model: 'Passat', variant: '2.0 TDI', fuel: 'Diesel' },
+    '0005-BGD': { make: 'BMW', model: '1er', variant: '118i', fuel: 'Benzin' },
+    '0005-BHM': { make: 'BMW', model: '3er', variant: '320d', fuel: 'Diesel' },
+    '0588-AAA': { make: 'Audi', model: 'A4', variant: '2.0 TDI', fuel: 'Diesel' },
+    '0588-ABC': { make: 'Audi', model: 'A3', variant: '1.5 TFSI', fuel: 'Benzin' },
+    '0710-ADK': { make: 'Mercedes-Benz', model: 'A-Klasse', variant: 'A 180', fuel: 'Benzin' },
+    '0035-AEB': { make: 'Opel', model: 'Astra', variant: '1.4 Turbo', fuel: 'Benzin' },
+    '8007-AKC': { make: 'Ford', model: 'Focus', variant: '1.5 EcoBlue', fuel: 'Diesel' }
+  };
+  var TOP = ['Volkswagen','BMW','Mercedes-Benz','Audi','Opel','Ford','Škoda','Seat','Toyota','Hyundai','Kia','Renault','Peugeot','Mazda','Fiat','Nissan','Volvo','Mini','Porsche','Citroën'];
+  var MORE = ['Dacia','Honda','Suzuki','Mitsubishi','Tesla','Smart','Jeep','Land Rover','Alfa Romeo','Lexus','Subaru','Cupra','Jaguar','Chevrolet','Chrysler','Dodge','Lancia','Saab','Daihatsu','SsangYong','MG','BYD','Polestar','Lada','Alpina','Maserati','Bentley','Ferrari','Lamborghini','Rover'];
+  var MODELS = {
+    'Volkswagen': ['Golf','Polo','Passat','Tiguan','Touran','T-Roc','Caddy','Up','Arteon'],
+    'BMW': ['1er','2er','3er','4er','5er','X1','X3','X5','Mini'],
+    'Mercedes-Benz': ['A-Klasse','B-Klasse','C-Klasse','E-Klasse','GLA','GLC','Sprinter','Vito'],
+    'Audi': ['A1','A3','A4','A5','A6','Q3','Q5','Q7'],
+    'Opel': ['Corsa','Astra','Insignia','Mokka','Zafira','Vivaro'],
+    'Ford': ['Fiesta','Focus','Kuga','Mondeo','Transit','Puma'],
+    'Škoda': ['Fabia','Octavia','Superb','Kodiaq','Karoq'],
+    'Seat': ['Ibiza','Leon','Ateca','Arona'],
+    'Toyota': ['Yaris','Corolla','Aygo','RAV4','C-HR'],
+    'Hyundai': ['i10','i20','i30','Tucson','Kona'],
+    'Renault': ['Clio','Megane','Captur','Twingo','Kangoo']
+  };
+  var MONO = { 'Volkswagen':'VW','BMW':'BMW','Mercedes-Benz':'MB','Kia':'KIA','Škoda':'ŠK','Mini':'MINI','Land Rover':'LR','Alfa Romeo':'AR','MG':'MG','BYD':'BYD' };
+  function mono(n) { return MONO[n] || n.replace(/[^A-Za-zÀ-ž]/g, '').slice(0, 2).toUpperCase(); }
+
+  /* ---------- State ---------- */
+  var STEPS = 6;
+  var LABELS = ['Fahrzeug','Modell','Details','Zustand','Kontakt','Prüfen'];
+  var state = { tab: 'hsn', brand: '', hsnVehicle: null, viaHsn: false, photos: [] };
+  var step = 1;
+  var started = false;
+  var form = $('#wizForm');
+
+  /* ---------- Hilfsfunktionen: Fehler ---------- */
+  var ERR_ICON = '<svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>';
+  function setErr(id, msg, fieldEl) {
+    var e = $('#e-' + id);
+    if (!e) return;
+    if (msg) { e.innerHTML = ERR_ICON + '<span></span>'; e.lastChild.textContent = msg; e.classList.add('show'); }
+    else { e.innerHTML = ''; e.classList.remove('show'); }
+    if (fieldEl) { if (msg) fieldEl.setAttribute('aria-invalid', 'true'); else fieldEl.removeAttribute('aria-invalid'); }
+  }
+  function clearOnInput(el, id) {
+    el.addEventListener('input', function () { setErr(id, '', el); });
+    el.addEventListener('change', function () { setErr(id, '', el); });
+  }
+  function val(id) { return ($('#' + id).value || '').trim(); }
+  function radio(name) { var r = $('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
+
+  /* ---------- Schritt 1: Tabs ---------- */
+  var tabs = [$('#tab-hsn'), $('#tab-brand')];
+  function setTab(which, focus) {
+    state.tab = which;
+    tabs.forEach(function (t) {
+      var on = t.id === 'tab-' + which;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    $('#panel-hsn').hidden = which !== 'hsn';
+    $('#panel-brand').hidden = which !== 'brand';
+    setErr('hsn', ''); setErr('brand', '');
+    if (focus) $('#tab-' + which).focus();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { setTab(t.id.replace('tab-', ''), false); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        setTab(state.tab === 'hsn' ? 'brand' : 'hsn', true);
+      }
+    });
+  });
+
+  /* HSN/TSN-Lookup */
+  var hsnEl = $('#hsn'), tsnEl = $('#tsn');
+  function lookup() {
+    var h = hsnEl.value.replace(/\D/g, '').slice(0, 4);
+    var t = tsnEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+    hsnEl.value = h; tsnEl.value = t;
+    var msg = $('#lookupMsg'), card = $('#vehicleCard');
+    state.hsnVehicle = null; card.hidden = true; msg.textContent = ''; msg.className = 'lookup-msg';
+    setErr('hsn', '');
+    hsnEl.removeAttribute('aria-invalid'); tsnEl.removeAttribute('aria-invalid');
+    if (h.length === 4 && t.length === 3) {
+      var v = DEMO_DB[h + '-' + t];
+      if (v) {
+        state.hsnVehicle = v;
+        $('#vehicleName').textContent = v.make + ' ' + v.model + ' ' + v.variant;
+        card.hidden = false;
+      } else {
+        msg.className = 'lookup-msg bad';
+        msg.textContent = 'Zu dieser Kombination haben wir in der Demo keinen Treffer. Prüfen Sie die Eingabe oder wählen Sie die Marke manuell.';
+      }
+    }
+  }
+  hsnEl.addEventListener('input', lookup); tsnEl.addEventListener('input', lookup);
+  $('#lookupMsg').addEventListener('click', function () { });
+
+  /* Marken-Raster */
+  var grid = $('#brandGrid'), search = $('#brandSearch');
+  function renderBrands() {
+    var q = search.value.trim().toLowerCase();
+    var list = q ? TOP.concat(MORE).filter(function (b) { return b.toLowerCase().indexOf(q) > -1; }) : TOP;
+    grid.innerHTML = '';
+    list.forEach(function (b) { grid.appendChild(brandBtn(b)); });
+    if (q && !list.some(function (b) { return b.toLowerCase() === q; })) {
+      var other = document.createElement('button');
+      other.type = 'button'; other.className = 'btn btn-ghost brand-more'; other.style.gridColumn = '1/-1';
+      other.textContent = '„' + search.value.trim() + '“ als Marke verwenden';
+      other.addEventListener('click', function () { pickBrand(search.value.trim()); });
+      grid.appendChild(other);
+    }
+  }
+  function brandBtn(b) {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'brand-btn';
+    btn.setAttribute('aria-pressed', state.brand === b ? 'true' : 'false');
+    btn.dataset.brand = b;
+    btn.textContent = b;
+    btn.addEventListener('click', function () { pickBrand(b); });
+    return btn;
+  }
+  function pickBrand(b) {
+    state.brand = b; setErr('brand', '');
+    $$('.brand-btn', grid).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.brand === b ? 'true' : 'false'); });
+    var s = $('#brandSel');
+    s.textContent = 'Ausgewählt: ' + b;
+  }
+  search.addEventListener('input', renderBrands);
+  renderBrands();
+
+  /* Jahr */
+  (function () {
+    var y = $('#year'), now = new Date().getFullYear();
+    var h = '<option value="">Bitte wählen</option>';
+    for (var i = now; i >= 1990; i--) h += '<option value="' + i + '">' + i + '</option>';
+    y.innerHTML = h + '<option value="vor 1990">Vor 1990</option>';
+  })();
+
+  /* ---------- Validierung je Schritt ---------- */
+  function validate(n) {
+    var firstBad = null, ok = true;
+    function bad(id, msg, el) { setErr(id, msg, el); ok = false; if (!firstBad) firstBad = el; }
+    if (n === 1) {
+      if (state.tab === 'hsn') {
+        if (!state.hsnVehicle) {
+          var h = hsnEl.value, t = tsnEl.value;
+          var m = (h.length < 4 || t.length < 3)
+            ? 'Bitte geben Sie HSN (4 Ziffern) und TSN (3 Zeichen) ein – oder wechseln Sie zu „Marke wählen“.'
+            : 'Diese Kombination wurde nicht gefunden. Bitte prüfen Sie die Eingabe oder wählen Sie die Marke manuell.';
+          bad('hsn', m, h.length < 4 ? hsnEl : tsnEl);
+          if (h.length === 4) hsnEl.setAttribute('aria-invalid', 'true');
+        }
+      } else if (!state.brand) {
+        bad('brand', 'Bitte wählen Sie eine Marke aus.', $('.brand-btn', grid) || search);
+      }
+    }
+    if (n === 2) {
+      var mo = val('model');
+      if (!mo) bad('model', 'Bitte geben Sie das Modell an.', $('#model'));
+    }
+    if (n === 3) {
+      if (!val('year')) bad('year', 'Bitte wählen Sie das Baujahr.', $('#year'));
+      var km = val('km').replace(/[.\s]/g, '');
+      if (!km) bad('km', 'Bitte geben Sie den Kilometerstand an.', $('#km'));
+      else if (!/^\d{1,6}$/.test(km)) bad('km', 'Bitte nur Ziffern eingeben, z. B. 128000.', $('#km'));
+      if (!radio('gear')) { bad('gear', 'Bitte wählen Sie das Getriebe.', $('input[name="gear"]')); $('#gearGrid').classList.add('invalid'); }
+      if (!radio('fuel')) { bad('fuel', 'Bitte wählen Sie den Kraftstoff.', $('input[name="fuel"]')); $('#fuelGrid').classList.add('invalid'); }
+    }
+    if (n === 4) {
+      if (!radio('cond')) { bad('cond', 'Bitte wählen Sie den Zustand.', $('input[name="cond"]')); $('#condGrid').classList.add('invalid'); }
+    }
+    if (n === 5) {
+      var nm = val('name');
+      if (nm.length < 2) bad('name', 'Bitte geben Sie Ihren Namen an.', $('#name'));
+      var em = val('email');
+      if (!em) bad('email', 'Bitte geben Sie Ihre E-Mail-Adresse an.', $('#email'));
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) bad('email', 'Bitte prüfen Sie die E-Mail-Adresse (z. B. name@beispiel.de).', $('#email'));
+      var ph = val('phone');
+      if (ph && !/^[\d\s()+\-\/]{6,20}$/.test(ph)) bad('phone', 'Bitte eine gültige Telefonnummer eingeben (nur Ziffern, + - ( ) /).', $('#phone'));
+      if (!$('#consent').checked) bad('consent', 'Bitte stimmen Sie der Datenschutzerklärung zu, damit wir Ihre Anfrage bearbeiten können.', $('#consent'));
+    }
+    if (!ok && firstBad) firstBad.focus();
+    return ok;
+  }
+  clearOnInput($('#model'), 'model'); clearOnInput($('#year'), 'year'); clearOnInput($('#km'), 'km');
+  clearOnInput($('#name'), 'name'); clearOnInput($('#email'), 'email'); clearOnInput($('#phone'), 'phone'); clearOnInput($('#consent'), 'consent');
+  $$('input[name="gear"]').forEach(function (r) { r.addEventListener('change', function () { setErr('gear', ''); $('#gearGrid').classList.remove('invalid'); }); });
+  $$('input[name="fuel"]').forEach(function (r) { r.addEventListener('change', function () { setErr('fuel', ''); $('#fuelGrid').classList.remove('invalid'); }); });
+  $$('input[name="cond"]').forEach(function (r) { r.addEventListener('change', function () { setErr('cond', ''); $('#condGrid').classList.remove('invalid'); }); });
+  $('#km').addEventListener('input', function () { this.value = this.value.replace(/[^\d.\s]/g, ''); });
+
+  /* ---------- Navigation ---------- */
+  function nextOf(n) { return (n === 1 && state.viaHsn) ? 3 : n + 1; }
+  function prevOf(n) { return (n === 3 && state.viaHsn) ? 1 : n - 1; }
+
+  function applyStep1() {
+    var wasHsn = state.viaHsn;
+    if (state.tab === 'hsn') {
+      var v = state.hsnVehicle;
+      state.viaHsn = true;
+      state.brand = v.make;
+      $('#model').value = v.model + ' ' + v.variant;
+      if (v.fuel) { var r = $('input[name="fuel"][value="' + v.fuel + '"]'); if (r) r.checked = true; }
+    } else {
+      state.viaHsn = false;
+      if (wasHsn) { $('#model').value = ''; }
+    }
+    // Modell-Vorschläge
+    var dl = $('#modelList'); dl.innerHTML = '';
+    (MODELS[state.brand] || []).forEach(function (m) { var o = document.createElement('option'); o.value = m; dl.appendChild(o); });
+    $('#step2Sub').textContent = state.brand ? 'Marke: ' + state.brand + '. Tippen Sie das Modell ein oder wählen Sie einen Vorschlag.' : '';
+    $('#step3Sub').textContent = state.viaHsn ? 'Wir haben Marke, Modell und Kraftstoff aus HSN/TSN übernommen – bitte kurz prüfen.' : 'Ein paar Eckdaten genügen für die erste Einschätzung.';
+  }
+
+  function show(n, doFocus) {
+    step = n;
+    for (var i = 1; i <= STEPS; i++) $('#step-' + i).hidden = (i !== n);
+    $('#wizCount').textContent = 'Schritt ' + n + ' von ' + STEPS + ': ' + LABELS[n - 1];
+    var pb = $('#wizProgress'); pb.setAttribute('aria-valuenow', n); pb.setAttribute('aria-valuetext', 'Schritt ' + n + ' von ' + STEPS + ': ' + LABELS[n - 1]);
+    $$('#wizProgress i').forEach(function (li, idx) { li.className = idx + 1 < n ? 'done' : (idx + 1 === n ? 'cur' : ''); });
+    $('#backBtn').hidden = n === 1;
+    var nb = $('#nextBtn');
+    nb.textContent = n === STEPS ? 'Unverbindlich anfragen' : 'Weiter';
+    if (n === 6) renderSummary();
+    if (doFocus) {
+      var h = $('#step-' + n + ' .step-h'); if (h) h.focus({ preventScroll: true });
+      var card = $('#wizard'), top = card.getBoundingClientRect().top;
+      if (top < 70 || top > window.innerHeight * 0.6) card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }
+  function go(dir) {
+    if (dir > 0) {
+      if (!validate(step)) return;
+      if (step === 1) applyStep1();
+      if (step === STEPS) return submit();
+      show(nextOf(step), true);
+    } else { show(prevOf(step), true); }
+  }
+  $('#backBtn').addEventListener('click', function () { go(-1); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); go(1); });
+
+  /* ---------- Fotos ---------- */
+  var photoInput = $('#photos'), drop = $('#drop'), prev = $('#previews');
+  var OKT = ['image/jpeg', 'image/png', 'image/webp'], MAX = 5 * 1024 * 1024, MAXN = 5;
+  function addFiles(list) {
+    var errs = [];
+    Array.prototype.forEach.call(list, function (f) {
+      if (state.photos.length >= MAXN) { if (errs.indexOf('Maximal 5 Fotos möglich.') < 0) errs.push('Maximal 5 Fotos möglich.'); return; }
+      if (OKT.indexOf(f.type) < 0) { errs.push('„' + f.name + '“ ist kein JPG, PNG oder WebP.'); return; }
+      if (f.size > MAX) { errs.push('„' + f.name + '“ ist größer als 5 MB.'); return; }
+      state.photos.push({ file: f, url: URL.createObjectURL(f) });
+    });
+    setErr('photos', errs.join(' '));
+    renderPhotos();
+  }
+  function renderPhotos() {
+    prev.innerHTML = '';
+    state.photos.forEach(function (p, i) {
+      var li = document.createElement('li');
+      var img = document.createElement('img'); img.src = p.url; img.alt = 'Foto ' + (i + 1) + ': ' + p.file.name;
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (i + 1) + ' entfernen');
+      b.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-x"/></svg>';
+      b.addEventListener('click', function () {
+        URL.revokeObjectURL(p.url); state.photos.splice(i, 1); setErr('photos', ''); renderPhotos();
+        (prev.querySelector('button') || $('#pickBtn')).focus();
+      });
+      li.appendChild(img); li.appendChild(b); prev.appendChild(li);
+    });
+  }
+  $('#pickBtn').addEventListener('click', function () { photoInput.click(); });
+  photoInput.addEventListener('change', function () { addFiles(photoInput.files); photoInput.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
+  /* ---------- Zusammenfassung ---------- */
+  function renderSummary() {
+    var phone = val('phone');
+    var rows = [
+      ['Fahrzeug', state.brand + ' ' + val('model') + (state.viaHsn ? ' (HSN ' + hsnEl.value + ' / TSN ' + tsnEl.value + ')' : ''), 1],
+      ['Erstzulassung', val('year'), 3],
+      ['Kilometerstand', val('km').replace(/[.\s]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km', 3],
+      ['Getriebe', radio('gear'), 3],
+      ['Kraftstoff', radio('fuel'), 3],
+      ['Zustand', radio('cond'), 4],
+      ['Anmerkungen', val('notes') || '–', 4],
+      ['Fotos', state.photos.length ? state.photos.length + ' ausgewählt' : 'Keine', 4],
+      ['Name', val('name'), 5],
+      ['E-Mail', val('email'), 5],
+      ['Telefon', phone || '–', 5]
+    ];
+    var dl = $('#summary'); dl.innerHTML = '';
+    rows.forEach(function (r) {
+      var d = document.createElement('div');
+      var dt = document.createElement('dt'); dt.textContent = r[0];
+      var dd = document.createElement('dd'); dd.textContent = r[1];
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'edit';
+      b.textContent = 'Ändern';
+      b.setAttribute('aria-label', r[0] + ' ändern');
+      var target = (r[2] === 1 && state.viaHsn) ? 1 : r[2];
+      b.addEventListener('click', function () { show(target, true); });
+      d.appendChild(dt); d.appendChild(dd); d.appendChild(b); dl.appendChild(d);
+    });
+  }
+
+  /* ---------- Absenden (SIMULIERT) ---------- */
+  function refNo() {
+    var d = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; };
+    var a = new Uint8Array(3); (window.crypto || window.msCrypto).getRandomValues(a);
+    var hex = Array.prototype.map.call(a, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('').toUpperCase();
+    return 'SV-' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + hex;
+  }
+  function submit() {
+    var nb = $('#nextBtn'); nb.disabled = true; nb.textContent = 'Wird gesendet …';
+    var isBot = !!$('#hpField').value; // Honeypot befüllt: in der Live-Version still verwerfen, Bot sieht trotzdem „Erfolg“.
+    setTimeout(function () {
+      nb.disabled = false;
+      $('#refNo').textContent = isBot ? 'SV-00000000-000000' : refNo();
+      $('#successMail').textContent = val('email');
+      $('#wizardMain').hidden = true; $('#success').hidden = false;
+      $('#successH').focus({ preventScroll: true });
+      var card = $('#wizard'); if (card.getBoundingClientRect().top < 70) card.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    }, 900);
+  }
+  $('#againBtn').addEventListener('click', function () {
+    state.photos.forEach(function (p) { URL.revokeObjectURL(p.url); });
+    state = { tab: 'hsn', brand: '', hsnVehicle: null, viaHsn: false, photos: [] };
+    form.reset(); renderPhotos(); lookup(); search.value = ''; renderBrands(); $('#brandSel').innerHTML = '';
+    $$('.field-error').forEach(function (e) { e.classList.remove('show'); e.innerHTML = ''; });
+    setTab('hsn', false);
+    $('#success').hidden = true; $('#wizardMain').hidden = false; show(1, true);
+  });
+
+  /* ---------- CTA → Wizard fokussieren ---------- */
+  $$('[data-focus-wizard]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      closeMenu();
+      setTimeout(function () {
+        if (!$('#success').hidden) return;
+        var t = $('#step-' + step + ' input, #step-' + step + ' select, #step-' + step + ' .tab[aria-selected="true"]');
+        if (t) t.focus({ preventScroll: true });
+      }, reduce ? 0 : 450);
+    });
+  });
+
+  /* ---------- Mobiles Menü ---------- */
+  var menuBtn = $('#menuBtn'), mnav = $('#mobileNav');
+  function closeMenu() { mnav.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Menü öffnen'); }
+  menuBtn.addEventListener('click', function () {
+    var open = mnav.hidden;
+    mnav.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+  });
+  $$('a', mnav).forEach(function (a) { a.addEventListener('click', closeMenu); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mnav.hidden) { closeMenu(); menuBtn.focus(); } });
+  window.addEventListener('resize', function () { if (window.innerWidth > 960) closeMenu(); });
+
+  /* Header-Schatten */
+  var hdr = $('.site-header');
+  function onScroll() { hdr.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* ---------- Dialoge ---------- */
+  var lastTrigger = null;
+  $$('[data-open]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = document.getElementById(b.getAttribute('data-open')); lastTrigger = b;
+      if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    });
+  });
+  $$('dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    d.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
+    $$('[data-close]', d).forEach(function (b) { b.addEventListener('click', function () { d.close(); }); });
+  });
+
+  /* ---------- Cookie-Einwilligung (Demo) ---------- */
+  var KEY = 'sv-demo-consent', ck = $('#cookie');
+  function store(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function paint(v) {
+    var on = v === 'analytics';
+    $('#consentChip').classList.toggle('on', on);
+    $('#consentText').textContent = on ? 'Analyse: an (Demo – es wird nichts geladen)' : 'Analyse: aus';
+    $('#ckAnalytics').checked = on;
+    // Live-Version: if (on) loadAnalytics();  // gtag erst HIER nachladen, nie vorher.
+  }
+  function decide(v) { store(v); paint(v); ck.hidden = true; }
+  $('#ckAccept').addEventListener('click', function () { decide('analytics'); });
+  $('#ckReject').addEventListener('click', function () { decide('necessary'); });
+  $('#ckSave').addEventListener('click', function () { decide($('#ckAnalytics').checked ? 'analytics' : 'necessary'); });
+  $('#ckToggle').addEventListener('click', function () {
+    var o = $('#cookieOpts'), open = o.hidden;
+    o.hidden = !open; this.setAttribute('aria-expanded', String(open)); $('#ckSave').hidden = !open;
+  });
+  $('#reopenCookie').addEventListener('click', function () { ck.hidden = false; $('#ckToggle').focus(); });
+  var saved = read(); paint(saved);
+  if (!saved) ck.hidden = false;
+
+  $('#yr').textContent = new Date().getFullYear();
+  show(1, false);
+  started = true;
+})();
+</script>
+</body>
+</html>

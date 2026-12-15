@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /old/
+Disallow: /api/
+Disallow: /data/
+Disallow: /tools/
+Disallow: /docs/
+Disallow: /sorglosverkauf-resources/
+Disallow: /danke.php
+
+Sitemap: https://sorglosverkauf.de/sitemap.xml
