@@ -17,7 +17,7 @@ Marken oder Kennzeichen).
 | kleinwagen-blau-700.webp | Was wir kaufen | Fotograf nachtragen (Seite blockierte den automatisierten Abruf) | https://www.pexels.com/photo/35535865/ |
 | motor-werkstatt-700.webp | Was wir kaufen (Defekt) | Anna Shvets | https://www.pexels.com/photo/4315571/ |
 | unfallschaden-kotfluegel-700.webp | Was wir kaufen (Unfallwagen) | Uiliam Nörnberg | https://www.pexels.com/photo/24960483/ |
-| abholung-abschleppwagen-900.webp | Leistungen (Abholung) | Jonathan Reynaga | https://www.pexels.com/photo/17429097/ |
+| abholung-abschleppwagen-900.webp | Leistungen (Abholung) | Festus Obi | https://www.pexels.com/photo/11383127/ |
 | unterschrift-papiere-700.webp | FAQ (Kaufvertrag) | Mikhail Nilov | https://www.pexels.com/photo/8730977/ |
 | og-image.jpg | Social-Preview (aus dem Hero generiert) | siehe Hero | – |
 
@@ -27,8 +27,8 @@ Marken oder Kennzeichen).
   Kennzeichen (Hero, Captur) wurden bereits unkenntlich gemacht.
 - Die Fotos sind Platzhalter und sollen vor dem Livegang durch **eigene Fotos des
   Betriebs** ersetzt werden (Anleitung: `assets/img/README-own-photos.md`). Der Hero
-  entstand in Buenos Aires, das Kotflügel-Foto in Porto, der Abschleppwagen ist ein
-  US-Fahrzeug – sie zeigen nicht Nürnberg und nicht die Fahrzeuge des Betriebs.
+  entstand in Buenos Aires, das Kotflügel-Foto in Porto, der Abschleppwagen zeigt eine
+  europäische Innenstadt – sie zeigen nicht Nürnberg und nicht die Fahrzeuge des Betriebs.
 - Sichtbare Namensnennung: Footer-Link „Fotos: Pexels“ auf allen Seiten sowie der
   Dialog „Bildnachweis“ auf der Startseite.
 - Bei Austausch durch eigene Fotos: alle Pexels-Einträge hier entfernen und die

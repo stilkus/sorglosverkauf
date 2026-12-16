@@ -10,3 +10,6 @@ cookies.txt
 
 # Tools/Build-Artefakte
 node_modules/
+
+# Lokale Sicherungskopien
+*.old
