@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /old/
+Disallow: /api/
+Disallow: /data/
+Disallow: /tools/
+Disallow: /docs/
+Disallow: /sorglosverkauf-resources/
+Disallow: /sorglosverkauf-resources-white/
+Disallow: /KBA_new/
+Disallow: /white-rounded/
+Disallow: /assets/brands/manifest.json
+Disallow: /assets/brands/kba-logos.json
+Disallow: /assets/brands/SOURCES.md
+Disallow: /danke.php
+
+Sitemap: https://sorglosverkauf.de/sitemap.xml

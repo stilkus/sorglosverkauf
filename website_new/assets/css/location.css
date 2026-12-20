@@ -1,0 +1,41 @@
+/* Lokale Servicegebiet-Seiten */
+.location-hero{padding-top:clamp(42px,6vw,82px);padding-bottom:clamp(42px,6vw,82px);background:var(--ink);color:var(--on-dark)}
+.location-hero .wrap{max-width:1000px}
+.location-hero h1{max-width:18em;color:#fff;font-size:clamp(2.5rem,1.8rem + 2.4vw,4rem);line-height:1.02;margin:10px 0 20px}
+.location-hero .kicker{color:var(--on-dark)}
+.location-intro{max-width:44em;font-size:1.15rem;line-height:1.55;color:var(--on-dark)}
+.location-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.location-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:32px 0 0;padding:0;list-style:none}
+.location-facts li{border:1px solid var(--on-dark-line);border-radius:var(--r-input);padding:16px;color:var(--on-dark)}
+.location-facts strong{display:block;color:#fff;margin-bottom:5px}
+.location-content{max-width:1000px}
+.location-content h2{max-width:28em;margin:0 0 16px;font-size:clamp(1.8rem,1.4rem + 1vw,2.5rem)}
+.location-content h3{margin:26px 0 10px;font-size:1.25rem}
+.location-content p,.location-content li{max-width:46em;line-height:1.65;color:var(--ink-2)}
+.location-content ul,.location-content ol{padding-left:1.3em}
+.location-content li{margin:8px 0}
+.location-content section+section{margin-top:52px;padding-top:44px;border-top:1px solid var(--line)}
+.location-note{margin:24px 0;padding:18px 20px;border-left:4px solid var(--brand);background:var(--paper);border-radius:0 var(--r-input) var(--r-input) 0}
+.location-note p{margin:0}
+.location-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0;list-style:none;counter-reset:steps}
+.location-steps li{counter-increment:steps;border:1px solid var(--line);border-radius:var(--r-card);padding:22px;background:var(--card)}
+.location-steps li::before{content:"0" counter(steps);display:block;font-family:var(--display);font-size:2rem;color:var(--brand);margin-bottom:8px}
+.location-steps strong{display:block;color:var(--ink);margin-bottom:7px}
+.location-faq details{border-top:1px solid var(--line);padding:18px 0}
+.location-faq details:last-child{border-bottom:1px solid var(--line)}
+.location-faq summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.location-faq p{margin:12px 0 0}
+.location-links{display:flex;flex-wrap:wrap;gap:10px 22px;padding:0;list-style:none}
+.location-links a{text-decoration:underline;text-underline-offset:3px}
+.location-cta{padding-block:52px;background:var(--paper-2)}
+.location-cta .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1000px}
+.location-cta h2{margin:0;font-size:clamp(1.7rem,1.4rem + 1vw,2.4rem)}
+.breadcrumbs{padding:18px var(--pad) 0;max-width:1200px;margin:0 auto;font-size:.94rem}
+.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:0;color:var(--muted)}
+.breadcrumbs li+li::before{content:"/";margin-right:7px;color:var(--muted)}
+.breadcrumbs a{text-decoration:none}
+@media(max-width:900px){
+  .location-facts,.location-steps{grid-template-columns:1fr}
+  .location-cta .wrap{align-items:flex-start;flex-direction:column}
+}
+@media print{.breadcrumbs{display:none}}

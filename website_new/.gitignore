@@ -1,0 +1,16 @@
+# Lokale Geheimnisse / Laufzeitdaten – niemals ins Git
+**/api/config.php
+token.json
+cookies.txt
+**/data/leads/
+**/data/ratelimit/
+
+# Alte Website (Archiv, lokal via .htaccess gesperrt)
+/old/
+
+# Tools/Build-Artefakte
+node_modules/
+
+# Lokale Sicherungskopien
+*.old
+website_new.zip
