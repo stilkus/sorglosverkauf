@@ -1,15 +1,14 @@
-# Lokale Geheimnisse / Laufzeitdaten – niemals ins Git
-**/api/config.php
-token.json
+# Deployment archive (keep local, do not commit)
+public_html.zip
+
+# Runtime data (created and written by PHP on Hostinger)
+data/leads/
+data/ratelimit/
+
+# Local/runtime artifacts
+*.log
 cookies.txt
-**/data/leads/
-**/data/ratelimit/
-
-# Alte Website (Archiv, lokal via .htaccess gesperrt)
-/old/
-
-# Tools/Build-Artefakte
+token.json
 node_modules/
 
-# Lokale Sicherungskopien
-*.old
+# api/config.php is intentionally tracked in this private repository.

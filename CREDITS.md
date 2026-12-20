@@ -17,7 +17,6 @@ Marken oder Kennzeichen).
 | kleinwagen-blau-700.webp | Was wir kaufen | Fotograf nachtragen (Seite blockierte den automatisierten Abruf) | https://www.pexels.com/photo/35535865/ |
 | motor-werkstatt-700.webp | Was wir kaufen (Defekt) | Anna Shvets | https://www.pexels.com/photo/4315571/ |
 | unfallschaden-kotfluegel-700.webp | Was wir kaufen (Unfallwagen) | Uiliam Nörnberg | https://www.pexels.com/photo/24960483/ |
-| abholung-abschleppwagen-900.webp | Leistungen (Abholung) | Festus Obi | https://www.pexels.com/photo/11383127/ |
 | unterschrift-papiere-700.webp | FAQ (Kaufvertrag) | Mikhail Nilov | https://www.pexels.com/photo/8730977/ |
 | og-image.jpg | Social-Preview (aus dem Hero generiert) | siehe Hero | – |
 

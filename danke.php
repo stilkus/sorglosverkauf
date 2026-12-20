@@ -24,19 +24,17 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex, nofollow">
-<title>Auto verkaufen in Nürnberg: fair, schnell, bar bezahlt | Sorglosverkauf</title>
+<title>Danke für Ihre Anfrage | Sorglosverkauf</title>
 <meta name="description" content="Ihre Anfrage ist bei uns eingegangen. Sie erhalten ein unverbindliches Angebot für Ihr Fahrzeug.">
 <meta name="theme-color" content="#0F2438">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-sans-3-latin-400.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261220-1">
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
-
-</div>
 
 <header class="site-header" id="top">
   <div class="wrap hd">
@@ -72,11 +70,11 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
       <?php if ($ref !== ''): ?>
       <div class="ref"><small>Ihre Anfragenummer</small><strong><?php echo $ref; ?></strong></div>
       <?php endif; ?>
-      <p>Wir sehen uns Ihre Angaben und Fotos an und melden uns mit einem unverbindlichen Angebot. Eine kurze Bestätigung geht an die E-Mail-Adresse, die Sie im Formular angegeben haben.</p>
+      <p>Wir prüfen Ihre Angaben und melden uns innerhalb eines Werktags mit einem Angebot. Die Bestätigung wird an die E-Mail-Adresse gesendet, die Sie im Formular angegeben haben.</p>
       <ol>
-        <li>Wir sehen uns Ihre Angaben und Fotos an.</li>
-        <li>Sie bekommen ein unverbindliches Angebot innerhalb eines Werktags.</li>
-        <li>Wenn es passt, machen wir einen Termin für die Übergabe.</li>
+        <li>Wir prüfen die Fahrzeugdaten und Fotos.</li>
+        <li>Sie erhalten unser Angebot innerhalb eines Werktags.</li>
+        <li>Bei Annahme vereinbaren wir die Übergabe.</li>
       </ol>
       <p><a class="btn btn-cta" href="/">Zurück zur Startseite</a></p>
     </div>
@@ -99,6 +97,18 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
           <li><a href="/#ablauf">Ablauf</a></li>
           <li><a href="/#faq">Fragen</a></li>
           <li><a href="/#kontakt">Kontakt</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Servicegebiet</h3>
+        <ul>
+          <li><a href="/autoankauf-nuernberg-umgebung/">Nürnberg und Umgebung</a></li>
+          <li><a href="/autoankauf-fuerth/">Autoankauf Fürth</a></li>
+          <li><a href="/autoankauf-erlangen/">Autoankauf Erlangen</a></li>
+          <li><a href="/autoankauf-schwabach/">Autoankauf Schwabach</a></li>
+          <li><a href="/autoankauf-herzogenaurach/">Autoankauf Herzogenaurach</a></li>
+          <li><a href="/autoankauf-forchheim/">Autoankauf Forchheim</a></li>
+          <li><a href="/autoankauf-roth/">Autoankauf Roth</a></li>
         </ul>
       </div>
       <div>
@@ -126,7 +136,7 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
   <div class="wrap ck-in">
     <div>
       <h2 id="ckTitle">Cookies</h2>
-      <p>Diese Seite kommt ohne Tracking aus. Eine optionale Reichweitenmessung würden wir nur mit Ihrer Zustimmung laden. <strong>Im Moment wird nichts nachgeladen.</strong></p>
+      <p>Diese Website verwendet notwendige Speicherfunktionen für den Betrieb. Mit Ihrer Einwilligung laden wir Google Analytics zur Reichweitenmessung. Dabei können Cookies von Google gesetzt und Informationen an Google übertragen werden. <strong>Ohne Ihre Einwilligung wird Google Analytics nicht geladen.</strong></p>
       <div class="ck-links"><button type="button" class="link-btn" id="ckToggle" aria-expanded="false" aria-controls="cookieOpts">Einstellungen</button><a href="datenschutz.html">Datenschutz</a></div>
     </div>
     <div class="ck-btns">
@@ -135,14 +145,14 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
     </div>
     <div class="ck-opts" id="cookieOpts" hidden>
       <div class="opt-row"><div><strong>Notwendig</strong><span>Technisch erforderlich, zum Beispiel Ihre Cookie-Auswahl.</span></div><label class="switch"><span class="visually-hidden">Notwendige Cookies (immer aktiv)</span><input type="checkbox" checked disabled><i></i></label></div>
-      <div class="opt-row"><div><strong>Analyse</strong><span>Reichweitenmessung, zum Beispiel Google Analytics. Standard: aus.</span></div><label class="switch"><span class="visually-hidden">Analyse-Cookies erlauben</span><input type="checkbox" id="ckAnalytics"><i></i></label></div>
-      <p class="ck-status" id="ckStatus">Solange Analyse aus ist, lädt diese Seite nichts von Drittanbietern nach.</p>
+      <div class="opt-row"><div><strong>Google Analytics</strong><span>Reichweitenmessung mit Cookies von Google. Wird nur mit Ihrer Einwilligung geladen.</span></div><label class="switch"><span class="visually-hidden">Analyse-Cookies erlauben</span><input type="checkbox" id="ckAnalytics"><i></i></label></div>
+      <p class="ck-status" id="ckStatus">Google Analytics wird nur nach Ihrer Einwilligung geladen.</p>
       <div><button class="btn btn-line btn-sm" type="button" id="ckSave" hidden>Auswahl speichern</button></div>
     </div>
   </div>
 </section>
 
-<script src="assets/js/site-config.js"></script>
-<script src="assets/js/app.js" defer></script>
+<script src="assets/js/site-config.js?v=20261220-1"></script>
+<script src="assets/js/app.js?v=20261220-1" defer></script>
 </body>
 </html>

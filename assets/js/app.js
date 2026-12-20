@@ -100,8 +100,10 @@
       var st = $('#ckStatus');
       if (st) {
         st.textContent = on
-          ? 'Analyse ist erlaubt' + ((window.SV_CONFIG && window.SV_CONFIG.analyticsId) ? '' : ', aber aktuell ist kein Dienst konfiguriert – es wird nichts geladen') + '.'
-          : 'Analyse ist aus. Diese Seite lädt ohne Ihre Zustimmung nichts von Drittanbietern nach.';
+          ? ((window.SV_CONFIG && window.SV_CONFIG.analyticsId)
+            ? 'Google Analytics ist erlaubt und wird geladen.'
+            : 'Google Analytics ist erlaubt, aber derzeit nicht konfiguriert. Es werden keine Analyse-Cookies gesetzt.')
+          : 'Google Analytics ist deaktiviert. Es werden keine Analyse-Cookies von Google gesetzt.';
       }
       if (on) loadAnalytics(); /* gtag wird NUR HIER nachgeladen, nie vorher */
     }
@@ -160,25 +162,29 @@
     function val(id) { return ($('#' + id).value || '').trim(); }
     function radio(name) { var r = $('input[name="' + name + '"]:checked'); return r ? r.value : ''; }
 
-    /* ---------- Füllzeit (Spamschutz, serverseitig geprüft) ---------- */
+    /* ---------- Füllzeit und Token beim ersten Interagieren starten ---------- */
     var startLogged = false;
     function logStart() {
       if (startLogged) return;
       startLogged = true;
       $('#svStart').value = String(Date.now());
+      ensureToken().catch(function () { /* Beim Absenden wird es erneut versucht. */ });
     }
     form.addEventListener('input', logStart, { passive: true });
     form.addEventListener('change', logStart, { passive: true });
     form.addEventListener('submit', logStart, { passive: true });
 
-    /* ---------- CSRF-Token: erst holen, wenn der Wizard benutzt wird ---------- */
-    var tokenPromise = null;
+    /* ---------- CSRF, dynamischer Honeypot und lokale Rechenaufgabe ---------- */
+    var tokenPromise = null, powChallenge = '', powDifficulty = 0;
     function ensureToken() {
       if ($('#csrfToken').value) return Promise.resolve($('#csrfToken').value);
       if (!tokenPromise) {
         tokenPromise = jsonFetch(API + 'token.php').then(function (d) {
-          if (!d || !d.token) throw new Error('kein Token');
+          if (!d || !d.token || !d.challenge || !d.hp_name || !d.difficulty) throw new Error('kein Token');
           $('#csrfToken').value = d.token;
+          $('#hpField').name = d.hp_name;
+          powChallenge = d.challenge;
+          powDifficulty = Number(d.difficulty);
           return d.token;
         }).catch(function (e) {
           tokenPromise = null;
@@ -186,6 +192,30 @@
         });
       }
       return tokenPromise;
+    }
+    function hasLeadingZeroBits(buffer, difficulty) {
+      var bytes = new Uint8Array(buffer);
+      for (var bit = 0; bit < difficulty; bit++) {
+        if (bytes[bit >> 3] & (1 << (7 - (bit & 7)))) return false;
+      }
+      return true;
+    }
+    function solvePow() {
+      if (!window.crypto || !window.crypto.subtle || !window.TextEncoder || !powChallenge || powDifficulty < 1) {
+        return Promise.reject(new Error('pow'));
+      }
+      var encoder = new TextEncoder(), nonce = 0;
+      function next() {
+        if (nonce > 20000000) return Promise.reject(new Error('pow'));
+        var candidate = String(nonce++);
+        return window.crypto.subtle.digest('SHA-256', encoder.encode(powChallenge + ':' + candidate)).then(function (buffer) {
+          if (hasLeadingZeroBits(buffer, powDifficulty)) return candidate;
+          /* Kurz an den Browser zurückgeben, damit die Oberfläche reagieren kann. */
+          if (nonce % 250 === 0) return new Promise(function (resolve) { setTimeout(resolve, 0); }).then(next);
+          return next();
+        });
+      }
+      return next();
     }
 
     /* ---------- Schritt 1: Tabs ---------- */
@@ -234,7 +264,7 @@
           if (d && d.found) {
             state.hsnVehicle = d;
             $('#vehicleName').textContent = d.make_display + ' ' + d.model;
-            $('#vehicleMeta').textContent = 'HSN ' + h + ' · TSN ' + t + ' · Aus dem offiziellen Hersteller-Verzeichnis (KBA).';
+            $('#vehicleMeta').textContent = 'HSN ' + h + ' · TSN ' + t;
             card.hidden = false;
           } else if (d && d.found === false) {
             msg.classList.add('bad');
@@ -624,10 +654,17 @@
       $('#sendError').classList.remove('show');
 
       ensureToken().then(function () {
+        nb.textContent = 'Wird geprüft …';
+        setUp(true, false);
+        $('#upText').textContent = 'Sicherheitsprüfung …';
+        return solvePow();
+      }).then(function (nonce) {
         var fd = new FormData();
         fd.append('csrf_token', $('#csrfToken').value);
-        fd.append('website', $('#hpField').value);
-        fd.append('sv_start', $('#svStart').value || String(Date.now()));
+        var hp = $('#hpField');
+        fd.append(hp.name || 'website', hp.value);
+        fd.append('pow_nonce', nonce);
+        fd.append('sv_start', $('#svStart').value);
         fd.append('via', state.viaHsn ? 'hsn' : (state.tab === 'hsn' ? 'hsn' : 'brand'));
         fd.append('hsn', (state.viaHsn || state.tab === 'hsn') ? hsnEl.value : '');
         fd.append('tsn', (state.viaHsn || state.tab === 'hsn') ? tsnEl.value : '');
@@ -669,11 +706,14 @@
         xhr.onerror = function () { finish(null, 0); };
         xhr.ontimeout = function () { finish(null, 0); };
         xhr.send(fd);
-      }).catch(function () {
+      }).catch(function (e) {
         sending = false;
         nb.disabled = false;
         nb.textContent = step === STEPS ? 'Unverbindlich anfragen' : 'Weiter';
-        showSendError('Verbindung zum Server fehlgeschlagen. Ihre Daten bleiben erhalten. Bitte prüfen Sie Ihre Internetverbindung und senden Sie erneut.');
+        setUp(false, false);
+        showSendError(e && e.message === 'pow'
+          ? 'Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte verwenden Sie einen aktuellen Browser und senden Sie erneut.'
+          : 'Verbindung zum Server fehlgeschlagen. Ihre Daten bleiben erhalten. Bitte prüfen Sie Ihre Internetverbindung und senden Sie erneut.');
       });
 
       function finish(d, status) {
@@ -682,12 +722,15 @@
         nb.textContent = 'Unverbindlich anfragen';
         setUp(false, false);
         if (d && d.success) {
-          /* Erfolg: CSRF-Token wurde serverseitig gedreht */
+          /* Erfolg: Token und Rechenaufgabe wurden serverseitig gedreht */
           $('#csrfToken').value = '';
           tokenPromise = null;
+          powChallenge = '';
+          powDifficulty = 0;
           $('#refNo').textContent = d.ref || 'SV-';
           $('#successMail').textContent = val('email');
           $('#confirmWarn').hidden = !(d && d.confirm_sent === false);
+          $('#businessWarn').hidden = !(d && d.biz_sent === false);
           $('#dankeLink').href = d.ref ? 'danke.php?ref=' + encodeURIComponent(d.ref) : 'danke.php';
           $('#wizardMain').hidden = true;
           $('#success').hidden = false;
@@ -700,7 +743,9 @@
           /* Token abgelaufen: neu holen, Nutzer kann einfach erneut senden */
           $('#csrfToken').value = '';
           tokenPromise = null;
-          showSendError('Aus Sicherheitsgründen ist Ihre Sitzung abgelaufen. Bitte senden Sie einfach erneut – Ihre Daten sind noch da.');
+          powChallenge = '';
+          powDifficulty = 0;
+          showSendError('Ihre Sitzung ist abgelaufen. Bitte senden Sie erneut. Ihre Daten sind noch vorhanden.');
           return;
         }
         if (status === 429) {
@@ -721,6 +766,7 @@
       brandsLoaded = false;
       topBrandsData = null;
       form.reset(); renderPhotos(); search.value = '';
+      startLogged = false;
       $('#brandSel').innerHTML = '';
       $('#modelList').innerHTML = '';
       showOtherWrap(false);

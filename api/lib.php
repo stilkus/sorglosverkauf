@@ -167,17 +167,30 @@ function sv_rate_check(string $bucket, int $max, int $window, int $minInterval =
     $cfg = sv_load_config();
     $dir = sv_root() . '/data/ratelimit';
     if (!is_dir($dir) && !mkdir($dir, 0770, true) && !is_dir($dir)) {
-        // Sollte kaum passieren; im Zweifel nicht komplett blockieren, aber auch nicht speichern.
+        // Bei einem Speicherproblem den Betrieb nicht komplett blockieren.
         return [true, 0];
     }
     $file = $dir . '/' . preg_replace('/[^a-z0-9\-]/i', '', $bucket) . '-' . sv_ip_hash(sv_client_ip()) . '.json';
     $now = time();
+    $max = max(1, $max);
+
+    // Lesen, prüfen und schreiben müssen atomar sein. LOCK_EX bei einem reinen
+    // file_put_contents allein verhindert parallele Umgehungen nicht.
+    $handle = @fopen($file, 'c+');
+    if ($handle === false) {
+        return [true, 0];
+    }
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+        return [false, 30];
+    }
 
     $data = ['t' => [], 'last' => 0];
-    if (is_file($file)) {
-        $raw = json_decode((string) file_get_contents($file), true);
-        if (is_array($raw)) {
-            $data = array_merge($data, $raw);
+    $raw = stream_get_contents($handle);
+    if (is_string($raw) && $raw !== '') {
+        $decoded = json_decode($raw, true);
+        if (is_array($decoded)) {
+            $data = array_merge($data, $decoded);
         }
     }
     $data['t'] = array_values(array_filter(
@@ -185,17 +198,29 @@ function sv_rate_check(string $bucket, int $max, int $window, int $minInterval =
         static fn ($ts) => is_int($ts) && ($now - $ts) < $window
     ));
 
+    $retry = 0;
     if (count($data['t']) >= $max) {
         $oldest = min($data['t'] ?: [$now]);
-        return [false, max(1, $window - ($now - $oldest))];
+        $retry = max(1, $window - ($now - $oldest));
+    } elseif ($minInterval > 0 && ($data['last'] ?? 0) + $minInterval > $now) {
+        $retry = ($data['last'] ?? 0) + $minInterval - $now;
     }
-    if ($minInterval > 0 && ($data['last'] ?? 0) + $minInterval > $now) {
-        return [false, ($data['last'] ?? 0) + $minInterval - $now];
+    if ($retry > 0) {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+        return [false, $retry];
     }
 
     $data['t'][] = $now;
     $data['last'] = $now;
-    file_put_contents($file, json_encode($data), LOCK_EX);
+    $json = json_encode($data);
+    $written = $json !== false && ftruncate($handle, 0) && rewind($handle)
+        && fwrite($handle, $json) !== false && fflush($handle);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+    if (!$written) {
+        return [false, 30];
+    }
     @chmod($file, 0660);
 
     /* gelegentlich alte Rate-Limit-Dateien entfernen (Aufbewahrung max. 24 h) */
@@ -224,6 +249,29 @@ function sv_text(?string $raw, int $maxLen): string
         $s = mb_substr($s, 0, $maxLen, 'UTF-8');
     }
     return $s;
+}
+
+/**
+ * Prüft das kleine, sitzungsgebundene Proof-of-Work-Verfahren.
+ * Die Schwierigkeit bleibt bewusst begrenzt, damit normale Browser nicht spürbar
+ * ausgebremst werden, automatisierte Massenanfragen aber Rechenarbeit benötigen.
+ */
+function sv_pow_valid(string $challenge, string $nonce, int $difficulty): bool
+{
+    if (!preg_match('/^[a-f0-9]{32}$/', $challenge)
+        || !ctype_digit($nonce)
+        || strlen($nonce) > 10
+        || $difficulty < 1
+        || $difficulty > 24) {
+        return false;
+    }
+    $hash = hash('sha256', $challenge . ':' . $nonce, true);
+    for ($bit = 0; $bit < $difficulty; $bit++) {
+        if ((ord($hash[intdiv($bit, 8)]) & (1 << (7 - ($bit % 8)))) !== 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /* ---------- Lead-Speicher ---------- */

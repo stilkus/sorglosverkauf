@@ -16,12 +16,11 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} !(^localhost|^127\.0\.0\.1) [NC]
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^ https://sorglosverkauf.de%{REQUEST_URI} [L,R=301]
 
 # www -> ohne www (kanonisch)
-RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-RewriteCond %{HTTP_HOST} !(^localhost|^127\.0\.0\.1) [NC]
-RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.sorglosverkauf\.de$ [NC]
+RewriteRule ^ https://sorglosverkauf.de%{REQUEST_URI} [L,R=301]
 
 # --------------------------------------------------------------------------
 # 2) /old/ komplett sperren (alte Seite = Referenz/Backup, nicht verlinkt)
@@ -30,7 +29,7 @@ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 # --------------------------------------------------------------------------
 RewriteRule ^old(/|$) - [F,L]
 <IfModule mod_headers.c>
-Header always set X-Robots-Tag "noindex, nofollow" "expr=%{REQUEST_URI} =~ m#^/old/#"
+Header always set X-Robots-Tag "noindex, nofollow" "expr=%{REQUEST_URI} =~ m#^/(?:api|data|tools|old|KBA_new)(?:/|$)#"
 </IfModule>
 
 # --------------------------------------------------------------------------
@@ -43,11 +42,17 @@ RedirectMatch 403 ^/tools/
 RedirectMatch 403 ^/old-checksums
 RedirectMatch 403 ^/sorglosverkauf-resources/
 RedirectMatch 403 ^/docs/
+RedirectMatch 403 ^/(?:KBA_new|white-rounded|sorglosverkauf-resources-white)(?:/|$)
+
+# PHP-Bibliotheken, Konfigurationsvorlagen und reine Datenmanifeste nicht ausliefern.
+# Die öffentlichen API-Endpunkte und Bilddateien bleiben erreichbar.
+RewriteRule ^api/(?:config(?:\.example)?\.php|lib\.php|lib(?:/|$)) - [F,L]
+RewriteRule ^assets/brands/(?:manifest|kba-logos)\.json$ - [F,L]
 
 # --------------------------------------------------------------------------
 # 4) Sensible Dateien sperren: Konfiguration, Backups, Logs, Dotfiles
 # --------------------------------------------------------------------------
-<FilesMatch "(^\.|\.(bak|backup|log|sql|old|tmp|temp|swp|dist|orig|save|ini)$|config\.php$|composer\.(json|lock)$|package(-lock)?\.json$|README.*\.md$|TODO\.md$|CREDITS\.md$|LICENSES\.md$)">
+<FilesMatch "(^\.|\.(bak|backup|log|sql|old|tmp|temp|swp|dist|orig|save|ini|md)$|config\.php$|composer\.(json|lock)$|package(-lock)?\.json$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -114,18 +119,19 @@ ErrorDocument 404 /404.html
     ExpiresByType image/png "access plus 1 year"
     ExpiresByType image/svg+xml "access plus 1 year"
     ExpiresByType font/woff2 "access plus 1 year"
-    ExpiresByType text/css "access plus 1 year"
-    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/css "access plus 1 hour"
+    ExpiresByType application/javascript "access plus 1 hour"
     ExpiresByType text/html "access plus 300 seconds"
 </IfModule>
 <IfModule mod_headers.c>
-    <FilesMatch "\.(webp|jpe?g|png|svg|woff2|css|js)$">
+    <FilesMatch "\.(webp|jpe?g|png|svg|woff2)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=3600, must-revalidate"
     </FilesMatch>
     <FilesMatch "\.html$">
         Header set Cache-Control "max-age=300"
     </FilesMatch>
-    <LocationMatch "^/api/">
-        Header set Cache-Control "no-store"
-    </LocationMatch>
+    Header set Cache-Control "no-store" "expr=%{REQUEST_URI} =~ m#^/api/#"
 </IfModule>

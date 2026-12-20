@@ -48,10 +48,16 @@ if ($postMax > 0 && $contentLength > $postMax) {
 
 sv_session_start();
 
-/* ---------- Rate-Limit (IP-basiert, serverseitig) ---------- */
-[$ok, $retry] = sv_rate_check('send', (int) ($cfg['rate_send_per_hour'] ?? 5), 3600, (int) ($cfg['rate_send_min_interval'] ?? 30));
+/* ---------- Rate-Limits (IP-basiert, serverseitig) ---------- */
+[$ok, $retry] = sv_rate_check('send', (int) ($cfg['rate_send_per_hour'] ?? 5), 3600, (int) ($cfg['rate_send_min_interval'] ?? 60));
 if (!$ok) {
+    header('Retry-After: ' . (string) max(1, $retry));
     sv_json(['success' => false, 'error' => 'rate', 'error_msg' => 'Zu viele Anfragen. Bitte in ' . max(1, (int) ceil($retry / 60)) . ' Minute(n) erneut versuchen.'], 429);
+}
+[$burstOk, $burstRetry] = sv_rate_check('send-burst', (int) ($cfg['rate_send_per_10min'] ?? 3), 600);
+if (!$burstOk) {
+    header('Retry-After: ' . (string) max(1, $burstRetry));
+    sv_json(['success' => false, 'error' => 'rate', 'error_msg' => 'Zu viele Anfragen in kurzer Zeit. Bitte in ' . max(1, (int) ceil($burstRetry / 60)) . ' Minute(n) erneut versuchen.'], 429);
 }
 
 /* ---------- CSRF ---------- */
@@ -63,20 +69,63 @@ if ($sessionToken === '' || $postToken === '' || !hash_equals($sessionToken, $po
     sv_json(['success' => false, 'error' => 'csrf', 'error_msg' => 'Sicherheits-Token ungültig. Bitte Seite neu laden und erneut senden.'], 403);
 }
 
-/* ---------- Honeypot: Bots bekommen einen scheinbaren Erfolg ---------- */
-if (trim((string) ($_POST['website'] ?? '')) !== '') {
+/* ---------- Serverseitiges Tokenalter ---------- */
+$issuedAt = (int) ($_SESSION['sv_csrf_ts'] ?? 0);
+$tokenAge = time() - $issuedAt;
+if ($issuedAt <= 0 || $tokenAge < 0 || $tokenAge > 7200) {
+    sv_json(['success' => false, 'error' => 'csrf', 'error_msg' => 'Sicherheits-Token abgelaufen. Bitte Seite neu laden und erneut senden.'], 403);
+}
+$minTokenAge = max(0, (int) ($cfg['bot_min_token_age'] ?? 2));
+if ($tokenAge < $minTokenAge) {
+    sv_json(['success' => false, 'error' => 'time', 'error_msg' => 'Die Sicherheitsprüfung ist noch nicht abgeschlossen. Bitte kurz warten und erneut senden.'], 400);
+}
+
+/* Alte, im Browser zwischengespeicherte Formulare erkennen und verständlich
+   ablehnen. Kein Legacy-Fallback, der die Bot-Prüfung umgehen würde. */
+if (!isset($_POST['pow_nonce']) && array_key_exists('website', $_POST)) {
+    error_log('[SV] Formular ohne aktuelle Sicherheitsfelder abgelehnt (vermutlich altes app.js im Cache).');
+    sv_json([
+        'success' => false,
+        'error' => 'bot_client',
+        'error_msg' => 'Das Formular wurde aktualisiert. Bitte laden Sie die Seite mit Strg+F5 vollständig neu und senden Sie sie erneut.',
+    ], 400);
+}
+
+/* ---------- Honeypots: sichtbar für Bots, nicht für Menschen ---------- */
+$websiteValue = $_POST['website'] ?? '';
+$honeypotFilled = is_string($websiteValue) && trim($websiteValue) !== '';
+$hpName = (string) ($_SESSION['sv_hp_name'] ?? '');
+$dynamicValue = $hpName !== '' ? ($_POST[$hpName] ?? '') : '';
+if ($hpName === '' || !is_string($dynamicValue)) {
+    sv_json(['success' => false, 'error' => 'bot', 'error_msg' => 'Sicherheitsprüfung fehlgeschlagen. Bitte Seite neu laden und erneut senden.'], 403);
+}
+if (trim($dynamicValue) !== '') {
+    $honeypotFilled = true;
+}
+if ($honeypotFilled) {
     usleep(random_int(300000, 900000));
     sv_json(['success' => true, 'ref' => sv_ref_number(), 'confirm_sent' => false]);
 }
 
-/* ---------- Mindest-Ausfüllzeit ---------- */
-$start = (int) ($_POST['sv_start'] ?? 0);
-if ($start > 0) {
-    $nowMs = (int) round(microtime(true) * 1000); /* Client sendet Epoch-Millisekunden */
-    $elapsed = $nowMs - $start;
-    if ($elapsed < 2500 || $elapsed > 24 * 3600 * 1000) {
-        sv_json(['success' => false, 'error' => 'time', 'error_msg' => 'Bitte nehmen Sie sich einen Moment für die Eingabe und senden Sie dann erneut.'], 400);
-    }
+/* ---------- Lokale Rechenaufgabe (kein externer CAPTCHA-Dienst) ---------- */
+$nonceValue = $_POST['pow_nonce'] ?? '';
+$nonce = is_string($nonceValue) ? $nonceValue : '';
+$challenge = (string) ($_SESSION['sv_pow_challenge'] ?? '');
+$difficulty = min(24, max(1, (int) ($cfg['pow_difficulty'] ?? 16)));
+if ($challenge === '' || !sv_pow_valid($challenge, $nonce, $difficulty)) {
+    sv_json(['success' => false, 'error' => 'bot', 'error_msg' => 'Sicherheitsprüfung fehlgeschlagen. Bitte erneut senden.'], 403);
+}
+
+/* ---------- Ausfüllzeit: Pflichtwert, nicht optional ---------- */
+$startRaw = $_POST['sv_start'] ?? 0;
+$start = is_scalar($startRaw) ? (int) $startRaw : 0;
+if ($start <= 0) {
+    sv_json(['success' => false, 'error' => 'time', 'error_msg' => 'Die Ausfüllzeit konnte nicht geprüft werden. Bitte Seite neu laden und erneut senden.'], 400);
+}
+$nowMs = (int) round(microtime(true) * 1000);
+$elapsed = $nowMs - $start;
+if ($elapsed < 2500 || $elapsed > 24 * 3600 * 1000) {
+    sv_json(['success' => false, 'error' => 'time', 'error_msg' => 'Bitte nehmen Sie sich einen Moment für die Eingabe und senden Sie dann erneut.'], 400);
 }
 
 /* ---------- Felder ---------- */
@@ -304,9 +353,21 @@ $custBody = "Guten Tag " . $name . ",\n\n"
     . "Ihr Team von " . ($cfg['business_name'] ?? 'Sorglosverkauf') . "\n";
 
 /* ---------- Versand: SMTP (PHPMailer), Fallback mail() ---------- */
-function sv_send_mail(array $cfg, string $to, string $toName, string $subject, string $body, string $replyTo = '', array $attachments = []): bool
+function sv_send_mail(array $cfg, string $to, string $toName, string $subject, string $body, string $replyTo = '', array $attachments = [], ?string &$error = null): bool
 {
+    $error = null;
+    $smtpError = '';
+    $from = (string) ($cfg['mail_from'] ?? '');
+    if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Ungültige mail_from-Adresse in api/config.php.';
+        error_log('[SV] ' . $error);
+        return false;
+    }
+
     if (($cfg['smtp']['enabled'] ?? false)) {
+        if (strcasecmp($from, (string) ($cfg['smtp']['user'] ?? '')) !== 0) {
+            error_log('[SV] SMTP-Konfiguration: mail_from und smtp.user muessen bei Hostinger identisch sein.');
+        }
         try {
             $mail = new PHPMailer(true);
             $mail->isSMTP();
@@ -325,7 +386,8 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
             }
             $mail->CharSet = 'UTF-8';
             $mail->Encoding = 'base64';
-            $mail->setFrom((string) $cfg['mail_from'], (string) ($cfg['mail_from_name'] ?? ''));
+            $mail->Sender = $from; // Envelope-Sender / Return-Path
+            $mail->setFrom($from, (string) ($cfg['mail_from_name'] ?? ''));
             $mail->addAddress($to, $toName);
             if ($replyTo !== '') {
                 $mail->addReplyTo($replyTo);
@@ -337,9 +399,14 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
             foreach ($attachments as $a) {
                 $mail->addAttachment($a['path'], $a['name']);
             }
-            return $mail->send();
+            $sent = $mail->send();
+            if (!$sent) {
+                $error = 'SMTP: ' . (string) $mail->ErrorInfo;
+            }
+            return $sent;
         } catch (\Throwable $e) {
-            error_log('[SV] SMTP-Fehler an ' . $to . ': ' . $e->getMessage());
+            $smtpError = $e->getMessage();
+            error_log('[SV] SMTP-Fehler an ' . $to . ': ' . $smtpError);
             /* weiter zum mail()-Fallback */
         }
     }
@@ -348,7 +415,7 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
     $subjectEnc = mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n");
     $fromEnc = mb_encode_mimeheader((string) ($cfg['mail_from_name'] ?? ''), 'UTF-8', 'B', "\r\n");
     $eol = "\r\n";
-    $headers = 'From: ' . $fromEnc . ' <' . (string) $cfg['mail_from'] . '>' . $eol
+    $headers = 'From: ' . $fromEnc . ' <' . $from . '>' . $eol
         . ($replyTo !== '' ? 'Reply-To: ' . $replyTo . $eol : '')
         . 'MIME-Version: 1.0' . $eol;
     $bodyOut = $body;
@@ -376,9 +443,22 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
         $headers .= 'Content-Type: text/plain; charset=UTF-8' . $eol . 'Content-Transfer-Encoding: base64' . $eol;
         $bodyOut = chunk_split(base64_encode($body));
     }
+    error_clear_last();
     $okMail = @mail($to, $subjectEnc, $bodyOut, $headers);
     if (!$okMail) {
-        error_log('[SV] mail()-Fallback fehlgeschlagen an ' . $to);
+        $lastError = error_get_last();
+        $mailError = $lastError['message'] ?? 'mail() gab false zurück.';
+        $error = trim(($smtpError !== '' ? 'SMTP: ' . $smtpError . ' | ' : '') . 'mail(): ' . $mailError);
+        error_log('[SV] mail()-Fallback fehlgeschlagen an ' . $to . ': ' . $mailError);
+    } elseif ($smtpError !== '') {
+        // Versand per Fallback gelang, der SMTP-Fehler bleibt zur Diagnose erhalten.
+        $error = 'SMTP fehlgeschlagen, mail()-Fallback verwendet: ' . $smtpError;
+    }
+    if (is_string($error)) {
+        $error = trim((string) preg_replace('/[\r\n]+/u', ' ', $error));
+        if (mb_strlen($error, 'UTF-8') > 1500) {
+            $error = mb_substr($error, 0, 1500, 'UTF-8');
+        }
     }
     return $okMail;
 }
@@ -388,18 +468,36 @@ foreach ($storedPhotos as $p) {
     $attachments[] = ['path' => $leadDir . '/' . $p['file'], 'name' => $p['file'], 'mime' => $p['mime']];
 }
 
-$bizSent = sv_send_mail($cfg, (string) $cfg['notify_email'], (string) ($cfg['business_name'] ?? 'Sorglosverkauf'), $subjectBiz, $bizBody, $emailRaw, $attachments);
-$custSent = sv_send_mail($cfg, $emailRaw, $name, 'Ihre Anfrage bei ' . ($cfg['business_name'] ?? 'Sorglosverkauf') . ' – ' . $ref, $custBody, (string) $cfg['notify_email']);
+$bizError = null;
+$custError = null;
+$bizSent = sv_send_mail($cfg, (string) $cfg['notify_email'], (string) ($cfg['business_name'] ?? 'Sorglosverkauf'), $subjectBiz, $bizBody, $emailRaw, $attachments, $bizError);
+$custSent = sv_send_mail($cfg, $emailRaw, $name, 'Ihre Anfrage bei ' . ($cfg['business_name'] ?? 'Sorglosverkauf') . ' – ' . $ref, $custBody, (string) $cfg['notify_email'], [], $custError);
 if (!$bizSent) {
     error_log('[SV] Geschäftsmail fehlgeschlagen, Lead liegt in data/leads/' . $ref);
+}
+
+/* Versandstatus ohne Zugangsdaten oder E-Mail-Inhalte zur Diagnose sichern. */
+$mailStatus = json_encode([
+    'recorded' => date('c'),
+    'smtp_enabled' => (bool) ($cfg['smtp']['enabled'] ?? false),
+    'business_sent' => $bizSent,
+    'confirmation_sent' => $custSent,
+    'business_detail' => $bizError,
+    'confirmation_detail' => $custError,
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+if ($mailStatus !== false) {
+    file_put_contents($leadDir . '/mail-status.json', $mailStatus, LOCK_EX);
+    @chmod($leadDir . '/mail-status.json', 0660);
 }
 
 /* ---------- Aufräumen ---------- */
 sv_prune_old_leads((int) ($cfg['lead_retention_days'] ?? 730));
 
-/* ---------- CSRF-Token nach Erfolg drehen ---------- */
+/* ---------- CSRF-Token und Bot-Challenge nach Erfolg drehen ---------- */
 $_SESSION['sv_csrf'] = bin2hex(random_bytes(32));
 $_SESSION['sv_csrf_ts'] = time();
+$_SESSION['sv_hp_name'] = 'sv_' . bin2hex(random_bytes(6));
+$_SESSION['sv_pow_challenge'] = bin2hex(random_bytes(16));
 
 sv_json([
     'success' => true,

@@ -21,12 +21,21 @@ Copyright EUfriend.org / Marcus Bointon (Synchromedia Limited) und Mitwirkende.
 Wird genutzt für den SMTP-Versand der Anfrage- und Bestätigungs-E-Mails.
 Unten der vollständige Lizenztext. Quelle: https://github.com/PHPMailer/PHPMailer
 
-## KBA-Fahrzeugdaten (`data/hsn/`, konvertiert aus `old/hsn_tsn_db.js`)
+## KBA-Fahrzeugdaten (`data/hsn/`)
 
-Amtliche Bestandsdaten des Kraftfahrt-Bundesamtes (Hersteller-Schlüsselnummern und
-Modellbezeichnungen), Stand Januar 2024. Die hier konvertierten Dateien enthalten
-den Inhalt unverändert. Keine urheberrechtliche Bewertung durch dieses Projekt –
-im Zweifel beim KBA nach der gewünschten Nutzung fragen.
+Datenquelle: Kraftfahrt-Bundesamt (KBA), **FZ Hersteller Handelsnamen Kfz**, Stichtag
+1. Januar 2026. Datensatz: https://data.gov.de/suche/daten/fz-hersteller-handelsnamen-kfz?ids=c1e3a0b6-0d34-4e99-8181-91bdfb639208
+
+Lizenz: **Datenlizenz Deutschland – Namensnennung – Version 2.0** (`dl-de/by-2-0`):
+https://www.govdata.de/dl-de/by-2-0
+
+Die vollständige Namensnennung steht im Impressum unter „Bild- und Datennachweise“.
+
+## Zusätzliche Markenlogos
+
+Weitere lokal gespeicherte Logos stammen von Simple Icons (CC0-1.0) und
+WorldVectorLogo. Die zugrunde liegenden Marken bleiben Eigentum der jeweiligen
+Inhaber. Quellen und Umwandlungen sind in `assets/brands/SOURCES.md` dokumentiert.
 
 ## Fotos (Pexels-Lizenz)
 
