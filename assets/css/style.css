@@ -137,6 +137,7 @@ body.wizard-modal-open,body.contact-modal-open{overflow:hidden}
 .field label,.field legend,.lbl{display:block;font-weight:600;font-size:1rem;margin-bottom:6px;padding:0}
 .opt{font-weight:400;color:var(--muted)}
 .input,select.input,textarea.input{width:100%;min-height:54px;padding:12px 16px;border:1.5px solid var(--line-strong);border-radius:var(--r-input);font:inherit;font-size:1.05rem;color:var(--ink);background:#fff;appearance:none;-webkit-appearance:none}
+.tuv-date::placeholder{color:#8FA6BC;opacity:1}
 select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230F2438' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:12px;padding-right:44px}
 textarea.input{min-height:100px;resize:vertical}
 .input:hover{border-color:var(--ink)}

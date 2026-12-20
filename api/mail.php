@@ -25,23 +25,24 @@ function sv_customer_email_text(string $kind, string $name, string $ref, array $
     $vehicle = $kind === 'vehicle';
     $intro = $vehicle
         ? 'Vielen Dank für Ihre Anfrage bei Sorglosverkauf. Wir haben Ihre Angaben erhalten und kümmern uns darum.'
-        : 'Vielen Dank für Ihre Nachricht an Sorglosverkauf. Wir haben Ihre Mitteilung erhalten und kümmern uns darum.';
+        : 'vielen Dank für Ihre Nachricht. Wir haben Ihr Anliegen erhalten und melden uns so schnell wie möglich bei Ihnen zurück.';
+    $summaryTitle = $vehicle ? 'Ihre Angaben' : 'Ihre Nachricht im Überblick';
     $next = $vehicle
-        ? 'Wir prüfen Ihre Angaben und melden uns ' . $offerTime . ' mit einem unverbindlichen Angebot. Sie müssen nicht zusagen.'
-        : 'Wir prüfen Ihre Nachricht und melden uns zeitnah bei Ihnen. Ihre Nachricht ist kostenlos und unverbindlich.';
+        ? "Wie geht es weiter?\n" . 'Wir prüfen Ihre Angaben und melden uns ' . $offerTime . ' mit einem unverbindlichen Angebot. Sie müssen nicht zusagen.'
+        : 'Falls es eilig ist, erreichen Sie uns jederzeit telefonisch oder per WhatsApp unter 0177 4332416 – nennen Sie dazu einfach kurz Ihre Referenznummer.';
 
     return 'Guten Tag ' . $name . ",\n\n"
         . $intro . "\n\n"
         . 'Referenznummer: ' . $ref . "\n\n"
-        . "Ihre Angaben\n" . sv_mail_text_rows($rows) . "\n"
-        . "Wie geht es weiter?\n" . $next . "\n\n"
-        . "Ihr Team von Sorglosverkauf\n"
+        . $summaryTitle . "\n" . sv_mail_text_rows($rows) . "\n"
+        . $next . "\n\n"
+        . "Freundliche Grüße\nIhr Team von Sorglosverkauf\n\n"
         . "Horneckerweg 28, 90408 Nürnberg\n"
-        . "Telefon: 0177 4332416\n"
-        . "E-Mail: info@sorglosverkauf.de\n"
+        . "0177 4332416 · info@sorglosverkauf.de\n"
+        . "sorglosverkauf.de · Impressum · Datenschutz\n"
         . "https://sorglosverkauf.de\n"
-        . "Impressum: https://sorglosverkauf.de/impressum.html\n"
-        . "Datenschutz: https://sorglosverkauf.de/datenschutz.html\n";
+        . "https://sorglosverkauf.de/impressum.html\n"
+        . "https://sorglosverkauf.de/datenschutz.html\n";
 }
 
 function sv_customer_email_html(string $kind, string $name, string $ref, array $rows, string $offerTime = ''): string
@@ -51,10 +52,14 @@ function sv_customer_email_html(string $kind, string $name, string $ref, array $
     $refHtml = sv_mail_escape($ref);
     $intro = $vehicle
         ? 'Vielen Dank für Ihre Anfrage bei Sorglosverkauf. Wir haben Ihre Angaben erhalten und kümmern uns darum.'
-        : 'Vielen Dank für Ihre Nachricht an Sorglosverkauf. Wir haben Ihre Mitteilung erhalten und kümmern uns darum.';
+        : 'vielen Dank für Ihre Nachricht. Wir haben Ihr Anliegen erhalten und melden uns so schnell wie möglich bei Ihnen zurück.';
+    $summaryTitle = $vehicle ? 'Ihre Angaben' : 'Ihre Nachricht im Überblick';
+    $nextHeading = $vehicle
+        ? '<p style="margin:0 0 8px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:bold;">Wie geht es weiter?</p>'
+        : '';
     $next = $vehicle
-        ? 'Wir prüfen Ihre Angaben und melden uns ' . sv_mail_escape($offerTime) . ' mit einem unverbindlichen Angebot. Sie müssen nicht zusagen.'
-        : 'Wir prüfen Ihre Nachricht und melden uns zeitnah bei Ihnen. Ihre Nachricht ist kostenlos und unverbindlich.';
+        ? '<p style="margin:0;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;">Wir prüfen Ihre Angaben und melden uns ' . sv_mail_escape($offerTime) . ' mit einem unverbindlichen Angebot. Sie müssen nicht zusagen.</p>'
+        : '<p style="margin:0;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;">Falls es eilig ist, erreichen Sie uns jederzeit telefonisch oder per <a href="https://wa.me/491774332416" style="color:#1B7A4A;text-decoration:underline;">WhatsApp</a> unter <a href="tel:+491774332416" style="color:#0F2438;text-decoration:none;"><strong>0177 4332416</strong></a> – nennen Sie dazu einfach kurz Ihre Referenznummer.</p>';
 
     $summary = '';
     foreach ($rows as $row) {
@@ -77,13 +82,13 @@ function sv_customer_email_html(string $kind, string $name, string $ref, array $
         . '<p style="margin:0 0 16px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:28px;font-weight:bold;">Guten Tag ' . $nameHtml . ',</p>'
         . '<p style="margin:0 0 20px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:25px;">' . $intro . '</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 24px;"><tr><td style="padding:11px 14px;background-color:#F0F7F3;border-left:3px solid #1B7A4A;color:#1B7A4A;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:bold;">Referenznummer: ' . $refHtml . '</td></tr></table>'
-        . '<p style="margin:0 0 10px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:bold;">Ihre Angaben</p>'
+        . '<p style="margin:0 0 10px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:bold;">' . $summaryTitle . '</p>'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 24px;border-collapse:collapse;border-top:1px solid #E2E8F0;">' . $summary . '</table>'
-        . '<p style="margin:0 0 8px;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:24px;font-weight:bold;">Wie geht es weiter?</p>'
-        . '<p style="margin:0;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;">' . $next . '</p>'
+        . $nextHeading . $next
+        . '<p style="margin:24px 0 0;color:#0F2438;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;">Freundliche Grüße<br>Ihr Team von Sorglosverkauf</p>'
         . '</td></tr>'
         . '<tr><td style="padding:0 32px 32px;background-color:#FFFFFF;">'
-        . '<p style="margin:0;padding-top:20px;border-top:1px solid #E2E8F0;color:#5A6B7C;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;"><strong>Ihr Team von Sorglosverkauf</strong><br>Horneckerweg 28, 90408 Nürnberg<br><a href="tel:+491774332416" style="color:#5A6B7C;text-decoration:none;">0177 4332416</a> &middot; <a href="mailto:info@sorglosverkauf.de" style="color:#5A6B7C;text-decoration:none;">info@sorglosverkauf.de</a></p>'
+        . '<p style="margin:0;padding-top:20px;border-top:1px solid #E2E8F0;color:#5A6B7C;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;">Horneckerweg 28, 90408 Nürnberg<br><a href="tel:+491774332416" style="color:#5A6B7C;text-decoration:none;">0177 4332416</a> &middot; <a href="mailto:info@sorglosverkauf.de" style="color:#5A6B7C;text-decoration:none;">info@sorglosverkauf.de</a></p>'
         . '<p style="margin:10px 0 0;color:#5A6B7C;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;"><a href="https://sorglosverkauf.de" style="color:#1B7A4A;text-decoration:underline;">sorglosverkauf.de</a> &middot; <a href="https://sorglosverkauf.de/impressum.html" style="color:#1B7A4A;text-decoration:underline;">Impressum</a> &middot; <a href="https://sorglosverkauf.de/datenschutz.html" style="color:#1B7A4A;text-decoration:underline;">Datenschutz</a></p>'
         . '</td></tr></table></td></tr></table></body></html>';
 }

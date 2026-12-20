@@ -191,8 +191,8 @@ if (!preg_match('/^(199\d|20[01]\d|202\d|203\d)$/', $year) && $year !== 'vor 199
 if (!preg_match('/^\d{1,6}$/', $km)) {
     sv_field_error('km', 'Kilometerstand darf nur Ziffern enthalten (z. B. 128000).');
 }
-if ($tuv !== '' && !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $tuv)) {
-    sv_field_error('tuv', 'Bitte ein gültiges TÜV-Datum angeben.');
+if ($tuv !== '' && !preg_match('/^(0[1-9]|1[0-2])\.\d{4}$/', $tuv)) {
+    sv_field_error('tuv', 'Bitte das TÜV-Datum im Format MM.YYYY angeben.');
 }
 if (!in_array($roadworthy, ['0', '1'], true) || !in_array($accidentFree, ['0', '1'], true)) {
     sv_json(['success' => false, 'error' => 'validation', 'error_msg' => 'Ungültige Fahrzeugangaben.'], 400);
@@ -343,7 +343,7 @@ file_put_contents($leadDir . '/lead.json', json_encode($lead, JSON_PRETTY_PRINT 
 
 /* ---------- E-Mail-Inhalte (ohne IP/UA/Referrer) ---------- */
 $kmFmt = preg_replace('/\B(?=(\d{3})+(?!\d))/', '.', $km) . ' km';
-$tuvFmt = $tuv !== '' ? substr($tuv, 5, 2) . '/' . substr($tuv, 0, 4) : 'nicht angegeben';
+$tuvFmt = $tuv !== '' ? $tuv : 'nicht angegeben';
 $priceFmt = $priceSuggestion !== '' ? preg_replace('/\B(?=(\d{3})+(?!\d))/', '.', $priceSuggestion) . ' €' : 'nicht angegeben';
 $roadworthyFmt = $roadworthy === '1' ? 'Ja' : 'Nein';
 $accidentFreeFmt = $accidentFree === '1' ? 'Ja' : 'Nein';

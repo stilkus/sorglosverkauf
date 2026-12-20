@@ -427,7 +427,7 @@
       }
       if (n === 4) {
         var tuv = val('tuv');
-        if (tuv && !/^\d{4}-(0[1-9]|1[0-2])$/.test(tuv)) bad('tuv', 'Bitte ein gültiges TÜV-Datum wählen.', $('#tuv'));
+        if (tuv && !/^(0[1-9]|1[0-2])\.\d{4}$/.test(tuv)) bad('tuv', 'Bitte das TÜV-Datum im Format MM.YYYY eingeben.', $('#tuv'));
         var price = val('priceSuggestion');
         if (price && !/^\d{1,7}$/.test(price)) bad('priceSuggestion', 'Bitte nur ganze Eurobeträge eingeben, z. B. 4500.', $('#priceSuggestion'));
       }
@@ -456,6 +456,10 @@
     $$('input[name="fuel"]').forEach(function (r) { r.addEventListener('change', function () { setErr('fuel', ''); $('#fuelGrid').classList.remove('invalid'); }); });
     $$('input[name="cond"]').forEach(function (r) { r.addEventListener('change', function () { setErr('cond', ''); $('#condGrid').classList.remove('invalid'); }); });
     $('#km').addEventListener('input', function () { this.value = this.value.replace(/[^\d.\s]/g, ''); });
+    $('#tuv').addEventListener('input', function () {
+      var digits = this.value.replace(/\D/g, '').slice(0, 6);
+      this.value = digits.length > 2 ? digits.slice(0, 2) + '.' + digits.slice(2) : digits;
+    });
     $('#priceSuggestion').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); });
     $('#plz').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 5); });
     $('#fahrbereit').addEventListener('change', function () { $('#fahrbereitText').textContent = this.checked ? 'Ja' : 'Nein'; });
@@ -609,13 +613,13 @@
     /* ---------- Zusammenfassung ---------- */
     function renderSummary() {
       var phone = val('phone');
-      var tuv = val('tuv'), tuvMatch = tuv.match(/^(\d{4})-(\d{2})$/);
+      var tuv = val('tuv');
       var price = val('priceSuggestion');
       var rows = [
         ['Fahrzeug', state.brand + ' ' + val('model') + (state.viaHsn ? ' (HSN ' + hsnEl.value + ' / TSN ' + tsnEl.value + ')' : ''), 1],
         ['Erstzulassung', val('year'), 3],
         ['Kilometerstand', val('km').replace(/[.\s]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km', 3],
-        ['TÜV', tuvMatch ? tuvMatch[2] + '/' + tuvMatch[1] : 'Nicht angegeben', 4],
+        ['TÜV', tuv || 'Nicht angegeben', 4],
         ['Fahrbereit', $('#fahrbereit').checked ? 'Ja' : 'Nein', 4],
         ['Unfallfrei', $('#unfallfrei').checked ? 'Ja' : 'Nein', 4],
         ['Preisvorschlag', price ? price.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : 'Nicht angegeben', 4],
