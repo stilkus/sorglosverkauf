@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0F2438">
 <link rel="canonical" href="https://sorglosverkauf.de/">
 
-<!-- Open Graph / Twitter -->
+
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:site_name" content="Sorglosverkauf">
@@ -19,29 +19,35 @@
 <meta property="og:image" content="https://sorglosverkauf.de/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Älterer Mercedes-Kombi, geparkt auf Kopfsteinpflaster">
+<meta property="og:image:alt" content="Übergabe eines Autoschlüssels und Handschlag nach dem Fahrzeugkauf">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Autoankauf in Nürnberg und Umgebung | Sorglosverkauf">
 <meta name="twitter:description" content="Senden Sie uns Ihre Fahrzeugdaten. Wir melden uns mit einem Angebot.">
 <meta name="twitter:image" content="https://sorglosverkauf.de/assets/img/og-image.jpg">
 
-<!-- Icons (siehe TODO.md: apple-touch-icon ergänzen, sobald ein echtes Logo existiert) -->
+
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-<!-- Ladehilfen: nur das, was im ersten Bildschirm gebraucht wird -->
-<link rel="preload" as="image" href="assets/img/Classic_Cars_realistic.webp" fetchpriority="high">
+
+<link rel="preload" as="image" href="assets/img/hero-autouebergabe-1672.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-sans-3-latin-400.woff2" crossorigin>
 
-<link rel="stylesheet" href="assets/css/style.css?v=20261220-1">
+<link rel="preload" as="image" href="/assets/img/sorglosverkauf-mark.png">
+<script src="/assets/js/loader.js?v=20261220-5"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261220-8">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "AutoDealer",
-  "@id": "https://sorglosverkauf.de/#business",
+  "@id": "https://sorglosverkauf.de/#autodealer",
   "name": "Sorglosverkauf",
+  "logo": "https://sorglosverkauf.de/assets/img/sorglosverkauf-mark.png",
+  "image": "https://sorglosverkauf.de/assets/img/og-image.jpg",
+  "telephone": "+491774332416",
   "description": "Autoankauf in Nürnberg und Umgebung. Unverbindliches Angebot nach kurzer Fahrzeugbeschreibung.",
   "url": "https://sorglosverkauf.de/",
   "address": {
@@ -51,6 +57,25 @@
     "addressLocality": "Nürnberg",
     "addressCountry": "DE"
   },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 49.4712,
+    "longitude": 11.0637
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "10:00",
+      "closes": "14:00"
+    }
+  ],
   "areaServed": "Nürnberg und Umgebung"
 }
 </script>
@@ -71,6 +96,7 @@
 </script>
 </head>
 <body>
+<div class="site-loader" id="siteLoader" role="status" aria-live="polite"><img src="/assets/img/sorglosverkauf-mark.png" width="1024" height="508" alt=""><span class="visually-hidden">Sorglosverkauf wird geladen</span></div>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -82,7 +108,7 @@
 
 <header class="site-header" id="top">
   <div class="wrap hd">
-    <a class="wm" href="#top" aria-label="Sorglosverkauf, zur Startseite"><b>Sorglos</b><span>verkauf</span></a>
+    <a class="wm" href="#top" aria-label="Sorglosverkauf, zur Startseite"><img src="/assets/img/sorglosverkauf-logo.svg" width="325" height="50" alt=""></a>
     <nav class="nav" aria-label="Hauptnavigation">
       <a href="#ablauf">Ablauf</a>
       <a href="#ankauf">Was wir kaufen</a>
@@ -106,12 +132,12 @@
 </div>
 
 <main id="main">
-<!-- HERO -->
+
 <section class="hero" aria-labelledby="h1">
   <figure class="hero-photo">
-    <img src="assets/img/Classic_Cars_realistic.webp"
+    <img src="assets/img/hero-autouebergabe-1672.webp"
          width="1672" height="941" fetchpriority="high" decoding="async"
-         alt="Drei Autos auf einer nassen Straße bei Sonnenuntergang">
+         alt="Ein Autoschlüssel wird übergeben, während sich zwei Personen nach dem Fahrzeugkauf die Hände schütteln">
   </figure>
   <div class="wrap hero-in">
     <div class="hero-copy">
@@ -121,13 +147,13 @@
       <div class="hero-cta">
         <a class="btn btn-cta" href="#anfrage" data-focus-wizard>Angebot anfragen</a>
       </div>
-      <!-- Zusagen stammen von der alten Seite und müssen vom Betreiber bestätigt werden (TODO.md). -->
+
       <p class="hero-small">Die Anfrage ist kostenlos und unverbindlich. Wir kaufen auch Unfallwagen und Fahrzeuge ohne TÜV. Abholung nach Vereinbarung.</p>
     </div>
   </div>
 </section>
 
-<!-- ANFRAGE / WIZARD -->
+
 <section class="req sec" id="anfrage" aria-labelledby="h-anfrage">
   <div class="wrap req-grid">
     <div class="req-side">
@@ -141,13 +167,14 @@
       </ul>
     </div>
 
+    <div id="wizardDesktopHost">
     <section class="wizard" id="wizard" aria-labelledby="wizTitle">
       <div id="wizardMain">
         <div class="wz-top"><strong id="wizTitle">Fahrzeugbewertung</strong><span id="wizCount" aria-live="polite">Schritt 1 von 6: Fahrzeug</span></div>
         <div class="segs" id="wizProgress" role="progressbar" aria-labelledby="wizTitle" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <form id="wizForm" novalidate autocomplete="on">
-          <!-- Honeypot: Bots füllen dieses Feld, Menschen sehen es nicht. Serverseitig: ist es befüllt, Anfrage still verwerfen. -->
+
           <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" id="hpField" tabindex="-1" autocomplete="off"></label></div>
           <input type="hidden" name="sv_start" id="svStart" value="">
           <input type="hidden" name="csrf_token" id="csrfToken" value="">
@@ -332,10 +359,16 @@
         <button class="btn btn-line" type="button" id="againBtn">Neue Anfrage starten</button>
       </div>
     </section>
+    </div>
   </div>
 </section>
 
-<!-- ABLAUF -->
+<dialog class="wizard-modal" id="wizardModal" aria-label="Fahrzeugbewertung">
+  <button class="wizard-modal-close" id="wizardClose" type="button" aria-label="Anfrage schließen"><span aria-hidden="true">&times;</span></button>
+  <div class="wizard-modal-body" id="wizardModalBody"></div>
+</dialog>
+
+
 <section class="sec" id="ablauf" aria-labelledby="h-ablauf">
   <div class="wrap flow-grid">
     <figure class="flow-photo">
@@ -354,12 +387,12 @@
   </div>
 </section>
 
-<!-- ANKAUF -->
+
 <section class="buy sec" id="ankauf" aria-labelledby="h-ankauf">
   <div class="wrap">
     <div class="buy-head">
       <div><p class="kicker">Ankauf</p><h2 id="h-ankauf">Was wir kaufen</h2></div>
-      <p>Wir kaufen Pkw, Transporter und Wohnmobile, auch mit Mängeln. Senden Sie uns die Fahrzeugdaten, dann sagen wir Ihnen, ob wir Interesse haben.</p>
+      <p>Wir kaufen Pkw, Motorräder, Transporter und Wohnmobile, auch mit Mängeln. Senden Sie uns die Fahrzeugdaten, dann sagen wir Ihnen, ob wir Interesse haben.</p>
     </div>
     <div class="buy-grid">
       <figure class="buy-photo">
@@ -373,21 +406,33 @@
           <div><dt>Ohne TÜV</dt><dd>Eine abgelaufene Plakette ist kein Ausschlussgrund.</dd></div>
           <div><dt>Defekt</dt><dd>Motorschaden, Getriebeschaden oder elektrische Mängel. Beschreiben Sie bitte den Fehler.</dd></div>
           <div><dt>Export</dt><dd>Wir kaufen auch Fahrzeuge für den Export.</dd></div>
+          <div><dt>Motorräder</dt><dd>Straßenmaschinen, Roller und Tourer, auch mit Schäden oder ohne TÜV.</dd></div>
           <div><dt>Transporter</dt><dd>Kastenwagen und Vans, privat oder gewerblich genutzt.</dd></div>
           <div><dt>Wohnmobile</dt><dd>Kastenwagen, Teilintegrierte und Alkoven.</dd></div>
           <div><dt>Oldtimer</dt><dd>Ältere Fahrzeuge, gern mit vorhandenen Unterlagen.</dd></div>
         </dl>
-        <p class="hint mt">Haben Sie ein Motorrad oder einen Anhänger? <a href="#kontakt">Kontaktieren Sie uns.</a></p>
-        <div class="buy-photos">
-          <figure><img src="assets/img/motor-werkstatt-700.webp" width="700" height="1050" loading="lazy" decoding="async" alt="Hände eines Mechanikers im Motorraum eines Autos"><figcaption>Motor oder Getriebe kaputt? Auch das kaufen wir.</figcaption></figure>
-          <figure><img src="assets/img/unfallschaden-kotfluegel-700.webp" width="700" height="1050" loading="lazy" decoding="async" alt="Schwarz-weiß-Foto eines zerkratzten Kotflügels an einem geparkten Auto"><figcaption>Unfallschaden</figcaption></figure>
-        </div>
+        <p class="hint mt">Haben Sie einen Anhänger oder ein Sonderfahrzeug? <a href="#kontakt">Kontaktieren Sie uns.</a></p>
       </div>
     </div>
+    <div class="buy-gallery">
+      <figure>
+        <img src="assets/img/unfallwagen-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Beschädigter Unfallwagen nach einem Frontschaden">
+        <figcaption>Unfallwagen, auch nicht fahrbereit</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/motorrad-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Schwarzes Straßenmotorrad im Parkhaus">
+        <figcaption>Motorräder, Roller und Tourer</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/motor-getriebe-900.webp" width="900" height="600" loading="lazy" decoding="async" alt="Mechaniker prüft den geöffneten Motorraum eines Fahrzeugs">
+        <figcaption>Motor oder Getriebe kaputt? Auch das kaufen wir.</figcaption>
+      </figure>
+    </div>
+    <p class="buy-credit">Fotos: Mike Bird, Chris, Gustavo Fring via <a href="https://www.pexels.com/" rel="noopener noreferrer" target="_blank">Pexels</a> (Pexels-Lizenz).</p>
   </div>
 </section>
 
-<!-- LEISTUNGEN -->
+
 <section class="sec" id="leistungen" aria-labelledby="h-leist">
   <div class="wrap">
     <figure class="svc-photo">
@@ -405,14 +450,9 @@
   </div>
 </section>
 
-<!--
-  KUNDENSTIMMEN: Abschnitt bewusst ausgeblendet.
-  Nur echte, belegbare Bewertungen einstellen (Quelle + Datum + Erlaubnis des Kunden).
-  Das fertige Markup liegt in README.md unter „Kundenstimmen später einfügen“.
-  KEINE aggregateRating ohne belegbare Quelle.
--->
 
-<!-- FAQ -->
+
+
 <section class="sec faq" id="faq" aria-labelledby="h-faq">
   <div class="wrap faq-grid">
     <div class="faq-side">
@@ -436,13 +476,14 @@
   </div>
 </section>
 
-<!-- ÜBER UNS / KONTAKT -->
+
 <section class="about sec" id="kontakt" aria-labelledby="h-about">
   <div class="wrap about-grid">
     <div class="about-copy">
       <p class="kicker">Über uns</p>
       <h2 id="h-about">Sorglosverkauf in Nürnberg</h2>
       <p>Sorglosverkauf kauft Fahrzeuge in Nürnberg und Umgebung an. Wir besprechen den Fahrzeugzustand und den Preis vor der Übergabe. Auf Wunsch übernehmen wir die Abholung und die Abmeldung. Die Auszahlung erfolgt bar oder per Sofortüberweisung.</p>
+      <p><strong>Öffnungszeiten:</strong> Montag bis Freitag 09:00–18:00 Uhr, Samstag 10:00–14:00 Uhr. Anfragen werden von unserem Team täglich durchgehend geprüft.</p>
     </div>
   </div>
 </section>
@@ -452,13 +493,13 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="wm" href="#top" aria-label="Sorglosverkauf, nach oben"><b>Sorglos</b><span>verkauf</span></a>
+        <a class="wm" href="#top" aria-label="Sorglosverkauf, nach oben"><img src="/assets/img/sorglosverkauf-logo-dark.svg" width="325" height="50" alt=""></a>
         <p>Autoankauf in Nürnberg und Umgebung.</p>
       </div>
       <div>
         <h3>Seiten</h3>
         <ul>
-          <li><a href="#anfrage">Angebot anfragen</a></li>
+          <li><a href="#anfrage" data-focus-wizard>Angebot anfragen</a></li>
           <li><a href="#ablauf">Ablauf</a></li>
           <li><a href="#ankauf">Was wir kaufen</a></li>
           <li><a href="#faq">Fragen</a></li>
@@ -481,14 +522,14 @@
         <h3>Rechtliches</h3>
         <ul>
           <li><a href="impressum.html#nachweise">Impressum &amp; Nachweise</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li><li><a href="/agb.html">AGB</a></li>
           <li><button type="button" class="link-btn" id="reopenCookie">Cookie-Einstellungen</button></li>
         </ul>
       </div>
     </div>
     <div class="foot-bot">
       <span>© <span id="yr">2026</span> Sorglosverkauf</span>
-      <span id="consentText">Analyse: aus</span>
+
     </div>
   </div>
 </footer>
@@ -498,21 +539,21 @@
   <a href="https://wa.me/491774332416" rel="noopener">WhatsApp</a>
   <a class="go" href="#anfrage" data-focus-wizard>Angebot</a>
 </nav>
-<!-- Platzhalter-Nummern: Vor Livegang echte Rufnummer in tel: und wa.me setzen (TODO.md). -->
 
-<!-- Cookie-Hinweis: echtes Opt-in, Analyse standardmäßig AUS -->
+
+
 <section class="cookie" id="cookie" role="dialog" aria-modal="false" aria-labelledby="ckTitle" hidden>
   <div class="wrap ck-in">
     <div>
-      <h2 id="ckTitle">Cookies</h2>
-      <p>Diese Website verwendet notwendige Speicherfunktionen für den Betrieb. Mit Ihrer Einwilligung laden wir Google Analytics zur Reichweitenmessung. Dabei können Cookies von Google gesetzt und Informationen an Google übertragen werden. <strong>Ohne Ihre Einwilligung wird Google Analytics nicht geladen.</strong></p>
+      <div class="ck-title" id="ckTitle">Cookies</div>
+      <p>Notwendige Speicherfunktionen sind aktiv. <strong>Google Analytics wird erst nach Ihrer Einwilligung geladen.</strong></p>
       <div class="ck-links"><button type="button" class="link-btn" id="ckToggle" aria-expanded="false" aria-controls="cookieOpts">Einstellungen</button><a href="datenschutz.html">Datenschutz</a></div>
     </div>
     <div class="ck-btns">
       <button class="btn btn-ink" type="button" id="ckReject">Nur notwendige</button>
       <button class="btn btn-ink" type="button" id="ckAccept">Alle akzeptieren</button>
     </div>
-    <div class="ck-opts" id="cookieOpts" hidden>
+    <div class="ck-opts" id="cookieOpts" hidden><p class="ck-legal">Mit Ihrer Einwilligung kann Google Analytics Cookies von Google setzen und Informationen zur Nutzung dieser Website an Google übertragen. Ohne Einwilligung findet keine Übertragung statt.</p>
       <div class="opt-row"><div><strong>Notwendig</strong><span>Technisch erforderlich, zum Beispiel Ihre Cookie-Auswahl.</span></div><label class="switch"><span class="visually-hidden">Notwendige Cookies (immer aktiv)</span><input type="checkbox" checked disabled><i></i></label></div>
       <div class="opt-row"><div><strong>Google Analytics</strong><span>Reichweitenmessung mit Cookies von Google. Wird nur mit Ihrer Einwilligung geladen.</span></div><label class="switch"><span class="visually-hidden">Analyse-Cookies erlauben</span><input type="checkbox" id="ckAnalytics"><i></i></label></div>
       <p class="ck-status" id="ckStatus">Google Analytics wird nur nach Ihrer Einwilligung geladen.</p>
@@ -521,7 +562,7 @@
   </div>
 </section>
 
-<script src="assets/js/site-config.js?v=20261220-1"></script>
-<script src="assets/js/app.js?v=20261220-1" defer></script>
+<script src="assets/js/site-config.js?v=20261220-5"></script>
+<script src="assets/js/app.js?v=20261220-5" defer></script>
 </body>
 </html>

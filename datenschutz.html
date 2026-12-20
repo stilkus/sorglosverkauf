@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
@@ -10,16 +10,20 @@
 <link rel="canonical" href="https://sorglosverkauf.de/datenschutz.html">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-latin-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-sans-3-latin-400.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=20261220-1">
+<link rel="preload" as="image" href="/assets/img/sorglosverkauf-mark.png">
+<script src="/assets/js/loader.js?v=20261220-5"></script>
+<link rel="stylesheet" href="assets/css/style.css?v=20261220-8">
 </head>
 <body>
+<div class="site-loader" id="siteLoader" role="status" aria-live="polite"><img src="/assets/img/sorglosverkauf-mark.png" width="1024" height="508" alt=""><span class="visually-hidden">Sorglosverkauf wird geladen</span></div>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 <header class="site-header" id="top">
   <div class="wrap hd">
-    <a class="wm" href="/" aria-label="Sorglosverkauf, zur Startseite"><b>Sorglos</b><span>verkauf</span></a>
+    <a class="wm" href="/" aria-label="Sorglosverkauf, zur Startseite"><img src="/assets/img/sorglosverkauf-logo.svg" width="325" height="50" alt=""></a>
     <nav class="nav" aria-label="Hauptnavigation">
       <a href="/#ablauf">Ablauf</a>
       <a href="/#ankauf">Was wir kaufen</a>
@@ -103,7 +107,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="wm" href="/" aria-label="Sorglosverkauf, zur Startseite"><b>Sorglos</b><span>verkauf</span></a>
+        <a class="wm" href="/" aria-label="Sorglosverkauf, zur Startseite"><img src="/assets/img/sorglosverkauf-logo-dark.svg" width="325" height="50" alt=""></a>
         <p>Autoankauf in Nürnberg und Umgebung.</p>
         <p class="foot-credit">Fotos: <a href="https://www.pexels.com" rel="noopener">Pexels</a> (Pexels-Lizenz).</p>
       </div>
@@ -132,14 +136,14 @@
         <h3>Rechtliches</h3>
         <ul>
           <li><a href="impressum.html">Impressum</a></li>
-          <li><a href="datenschutz.html">Datenschutz</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li><li><a href="/agb.html">AGB</a></li>
           <li><button type="button" class="link-btn" id="reopenCookie">Cookie-Einstellungen</button></li>
         </ul>
       </div>
     </div>
     <div class="foot-bot">
       <span>© <span id="yr">2026</span> Sorglosverkauf</span>
-      <span id="consentText">Analyse: aus</span>
+
     </div>
   </div>
 </footer>
@@ -153,15 +157,15 @@
 <section class="cookie" id="cookie" role="dialog" aria-modal="false" aria-labelledby="ckTitle" hidden>
   <div class="wrap ck-in">
     <div>
-      <h2 id="ckTitle">Cookies</h2>
-      <p>Diese Website verwendet notwendige Speicherfunktionen für den Betrieb. Mit Ihrer Einwilligung laden wir Google Analytics zur Reichweitenmessung. Dabei können Cookies von Google gesetzt und Informationen an Google übertragen werden. <strong>Ohne Ihre Einwilligung wird Google Analytics nicht geladen.</strong></p>
+      <div class="ck-title" id="ckTitle">Cookies</div>
+      <p>Notwendige Speicherfunktionen sind aktiv. <strong>Google Analytics wird erst nach Ihrer Einwilligung geladen.</strong></p>
       <div class="ck-links"><button type="button" class="link-btn" id="ckToggle" aria-expanded="false" aria-controls="cookieOpts">Einstellungen</button><a href="datenschutz.html">Datenschutz</a></div>
     </div>
     <div class="ck-btns">
       <button class="btn btn-ink" type="button" id="ckReject">Nur notwendige</button>
       <button class="btn btn-ink" type="button" id="ckAccept">Alle akzeptieren</button>
     </div>
-    <div class="ck-opts" id="cookieOpts" hidden>
+    <div class="ck-opts" id="cookieOpts" hidden><p class="ck-legal">Mit Ihrer Einwilligung kann Google Analytics Cookies von Google setzen und Informationen zur Nutzung dieser Website an Google übertragen. Ohne Einwilligung findet keine Übertragung statt.</p>
       <div class="opt-row"><div><strong>Notwendig</strong><span>Technisch erforderlich, zum Beispiel Ihre Cookie-Auswahl.</span></div><label class="switch"><span class="visually-hidden">Notwendige Cookies (immer aktiv)</span><input type="checkbox" checked disabled><i></i></label></div>
       <div class="opt-row"><div><strong>Google Analytics</strong><span>Reichweitenmessung mit Cookies von Google. Wird nur mit Ihrer Einwilligung geladen.</span></div><label class="switch"><span class="visually-hidden">Analyse-Cookies erlauben</span><input type="checkbox" id="ckAnalytics"><i></i></label></div>
       <p class="ck-status" id="ckStatus">Google Analytics wird nur nach Ihrer Einwilligung geladen.</p>
@@ -170,7 +174,7 @@
   </div>
 </section>
 
-<script src="assets/js/site-config.js?v=20261220-1"></script>
-<script src="assets/js/app.js?v=20261220-1" defer></script>
+<script src="assets/js/site-config.js?v=20261220-5"></script>
+<script src="assets/js/app.js?v=20261220-5" defer></script>
 </body>
 </html>

@@ -776,16 +776,44 @@
       $('#success').hidden = true; $('#wizardMain').hidden = false; show(1, true);
     });
 
+    /* ---------- Mobile Vollbild-Dialog, Desktop bleibt inline ---------- */
+    var wizardModal = $('#wizardModal'), wizardModalBody = $('#wizardModalBody'), wizardHost = $('#wizardDesktopHost');
+    var lastWizardTrigger = null;
+    function openWizardModal(trigger) {
+      if (!wizardModal || !wizardModalBody || !wizardHost || window.innerWidth > 900 || typeof wizardModal.showModal !== 'function') return false;
+      lastWizardTrigger = trigger || $('.hero [data-focus-wizard]');
+      if (!wizardModal.open) {
+        wizardModalBody.appendChild($('#wizard'));
+        wizardModal.showModal();
+        document.body.classList.add('wizard-modal-open');
+      }
+      return true;
+    }
+    if (wizardModal && wizardModalBody && wizardHost) {
+      $('#wizardClose').addEventListener('click', function () { wizardModal.close(); });
+      wizardModal.addEventListener('close', function () {
+        document.body.classList.remove('wizard-modal-open');
+        wizardHost.appendChild($('#wizard'));
+        if (lastWizardTrigger && lastWizardTrigger.getClientRects().length) lastWizardTrigger.focus({ preventScroll: true });
+        else if ($('#menuBtn') && $('#menuBtn').getClientRects().length) $('#menuBtn').focus({ preventScroll: true });
+      });
+      window.addEventListener('resize', function () {
+        if (wizardModal.open && window.innerWidth > 900) wizardModal.close();
+      });
+    }
+
     /* ---------- CTA → Wizard fokussieren ---------- */
     $$('[data-focus-wizard]').forEach(function (a) {
-      a.addEventListener('click', function () {
+      a.addEventListener('click', function (e) {
         closeMenuSafe();
         logStart();
+        var modalOpened = openWizardModal(a);
+        if (modalOpened) e.preventDefault();
         setTimeout(function () {
           if (!$('#success').hidden) return;
           var t = $('#step-' + step + ' input, #step-' + step + ' select, #step-' + step + ' .tab[aria-selected="true"]');
           if (t) t.focus({ preventScroll: true });
-        }, reduce ? 0 : 450);
+        }, modalOpened ? 80 : (reduce ? 0 : 450));
       });
     });
     function closeMenuSafe() {
@@ -794,6 +822,15 @@
     }
 
     show(1, false);
+    if (window.location.hash === '#anfrage' && window.innerWidth <= 900) {
+      logStart();
+      if (openWizardModal($('.hero [data-focus-wizard]'))) {
+        setTimeout(function () {
+          var t = $('#step-' + step + ' input, #step-' + step + ' select, #step-' + step + ' .tab[aria-selected="true"]');
+          if (t) t.focus({ preventScroll: true });
+        }, 80);
+      }
+    }
   }
 
   /* ---------- Start ---------- */

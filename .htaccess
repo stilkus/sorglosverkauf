@@ -76,9 +76,8 @@ ServerSignature Off
 
 # --------------------------------------------------------------------------
 # 6) Sicherheits-Header
-#    CSP ohne unsafe-inline. Soll NACHträglich Analytics aktiviert werden,
-#    müssen script-src um https://www.googletagmanager.com und
-#    connect-src um https://*.google-analytics.com ergänzt werden (README.md).
+#    CSP erlaubt Google Analytics/Tag Manager technisch. Das Laden erfolgt
+#    ausschließlich nach Opt-in durch das Consent-Skript.
 # --------------------------------------------------------------------------
 <IfModule mod_headers.c>
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
@@ -86,7 +85,7 @@ ServerSignature Off
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), interest-cohort=()"
     Header always set X-Frame-Options "DENY"
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Header unset X-Powered-By
     Header unset X-XSS-Protection
 </IfModule>
