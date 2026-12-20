@@ -141,8 +141,8 @@
     if (!form) return;
 
     /* ---------- State ---------- */
-    var STEPS = 6;
-    var LABELS = ['Fahrzeug', 'Modell', 'Details', 'Zustand', 'Kontakt', 'Prüfen'];
+    var STEPS = 7;
+    var LABELS = ['Fahrzeug', 'Modell', 'Details', 'Weitere Daten', 'Zustand', 'Kontakt', 'Prüfen'];
     var state = { tab: 'hsn', brand: '', brandHsns: [], hsnVehicle: null, viaHsn: false, photos: [] };
     var step = 1;
 
@@ -426,9 +426,15 @@
         if (!radio('fuel')) { bad('fuel', 'Bitte wählen Sie den Kraftstoff.', $('input[name="fuel"]')); $('#fuelGrid').classList.add('invalid'); }
       }
       if (n === 4) {
-        if (!radio('cond')) { bad('cond', 'Bitte wählen Sie den Zustand.', $('input[name="cond"]')); $('#condGrid').classList.add('invalid'); }
+        var tuv = val('tuv');
+        if (tuv && !/^\d{4}-(0[1-9]|1[0-2])$/.test(tuv)) bad('tuv', 'Bitte ein gültiges TÜV-Datum wählen.', $('#tuv'));
+        var price = val('priceSuggestion');
+        if (price && !/^\d{1,7}$/.test(price)) bad('priceSuggestion', 'Bitte nur ganze Eurobeträge eingeben, z. B. 4500.', $('#priceSuggestion'));
       }
       if (n === 5) {
+        if (!radio('cond')) { bad('cond', 'Bitte wählen Sie den Zustand.', $('input[name="cond"]')); $('#condGrid').classList.add('invalid'); }
+      }
+      if (n === 6) {
         var nm = val('name');
         if (nm.length < 2) bad('name', 'Bitte geben Sie Ihren Namen an.', $('#name'));
         var em = val('email');
@@ -436,6 +442,8 @@
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) bad('email', 'Bitte prüfen Sie die E-Mail-Adresse (z. B. name@beispiel.de).', $('#email'));
         var ph = val('phone');
         if (ph && !/^[\d\s()+\-\/]{6,20}$/.test(ph)) bad('phone', 'Bitte eine gültige Telefonnummer eingeben (nur Ziffern, + - ( ) /).', $('#phone'));
+        var plz = val('plz');
+        if (!/^\d{5}$/.test(plz)) bad('plz', 'Bitte eine gültige fünfstellige PLZ eingeben.', $('#plz'));
         if (!$('#consent').checked) bad('consent', 'Bitte stimmen Sie der Datenschutzerklärung zu, damit wir Ihre Anfrage bearbeiten können.', $('#consent'));
       }
       if (!ok && firstBad) firstBad.focus();
@@ -443,10 +451,15 @@
     }
     clearOnInput($('#model'), 'model'); clearOnInput($('#year'), 'year'); clearOnInput($('#km'), 'km');
     clearOnInput($('#name'), 'name'); clearOnInput($('#email'), 'email'); clearOnInput($('#phone'), 'phone'); clearOnInput($('#consent'), 'consent');
+    clearOnInput($('#tuv'), 'tuv'); clearOnInput($('#priceSuggestion'), 'priceSuggestion'); clearOnInput($('#plz'), 'plz');
     $$('input[name="gear"]').forEach(function (r) { r.addEventListener('change', function () { setErr('gear', ''); $('#gearGrid').classList.remove('invalid'); }); });
     $$('input[name="fuel"]').forEach(function (r) { r.addEventListener('change', function () { setErr('fuel', ''); $('#fuelGrid').classList.remove('invalid'); }); });
     $$('input[name="cond"]').forEach(function (r) { r.addEventListener('change', function () { setErr('cond', ''); $('#condGrid').classList.remove('invalid'); }); });
     $('#km').addEventListener('input', function () { this.value = this.value.replace(/[^\d.\s]/g, ''); });
+    $('#priceSuggestion').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 7); });
+    $('#plz').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 5); });
+    $('#fahrbereit').addEventListener('change', function () { $('#fahrbereitText').textContent = this.checked ? 'Ja' : 'Nein'; });
+    $('#unfallfrei').addEventListener('change', function () { $('#unfallfreiText').textContent = this.checked ? 'Ja' : 'Nein'; });
 
     /* ---------- Navigation ---------- */
     function nextOf(n) { return (n === 1 && state.viaHsn) ? 3 : n + 1; }
@@ -491,7 +504,7 @@
       $('#backBtn').hidden = n === 1;
       var nb = $('#nextBtn');
       nb.textContent = n === STEPS ? 'Unverbindlich anfragen' : 'Weiter';
-      if (n === 6) renderSummary();
+      if (n === 7) renderSummary();
       if (doFocus) {
         var h = $('#step-' + n + ' .step-h'); if (h) h.focus({ preventScroll: true });
         var card = $('#wizard'), top = card.getBoundingClientRect().top;
@@ -596,18 +609,25 @@
     /* ---------- Zusammenfassung ---------- */
     function renderSummary() {
       var phone = val('phone');
+      var tuv = val('tuv'), tuvMatch = tuv.match(/^(\d{4})-(\d{2})$/);
+      var price = val('priceSuggestion');
       var rows = [
         ['Fahrzeug', state.brand + ' ' + val('model') + (state.viaHsn ? ' (HSN ' + hsnEl.value + ' / TSN ' + tsnEl.value + ')' : ''), 1],
         ['Erstzulassung', val('year'), 3],
         ['Kilometerstand', val('km').replace(/[.\s]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' km', 3],
+        ['TÜV', tuvMatch ? tuvMatch[2] + '/' + tuvMatch[1] : 'Nicht angegeben', 4],
+        ['Fahrbereit', $('#fahrbereit').checked ? 'Ja' : 'Nein', 4],
+        ['Unfallfrei', $('#unfallfrei').checked ? 'Ja' : 'Nein', 4],
+        ['Preisvorschlag', price ? price.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €' : 'Nicht angegeben', 4],
         ['Getriebe', radio('gear'), 3],
         ['Kraftstoff', radio('fuel'), 3],
-        ['Zustand', radio('cond'), 4],
-        ['Anmerkungen', val('notes') || '–', 4],
-        ['Fotos', state.photos.length ? state.photos.length + ' ausgewählt' : 'Keine', 4],
-        ['Name', val('name'), 5],
-        ['E-Mail', val('email'), 5],
-        ['Telefon', phone || '–', 5]
+        ['Zustand', radio('cond'), 5],
+        ['Anmerkungen', val('notes') || '–', 5],
+        ['Fotos', state.photos.length ? state.photos.length + ' ausgewählt' : 'Keine', 5],
+        ['Name', val('name'), 6],
+        ['E-Mail', val('email'), 6],
+        ['Telefon', phone || '–', 6],
+        ['PLZ', val('plz'), 6]
       ];
       var dl = $('#summary'); dl.innerHTML = '';
       rows.forEach(function (r) {
@@ -672,6 +692,10 @@
         fd.append('model', val('model'));
         fd.append('year', val('year'));
         fd.append('km', val('km').replace(/[.\s]/g, ''));
+        fd.append('tuv', val('tuv'));
+        fd.append('fahrbereit', $('#fahrbereit').checked ? '1' : '0');
+        fd.append('unfallfrei', $('#unfallfrei').checked ? '1' : '0');
+        fd.append('price_suggestion', val('priceSuggestion'));
         fd.append('gear', radio('gear'));
         fd.append('fuel', radio('fuel'));
         fd.append('cond', radio('cond'));
@@ -679,6 +703,7 @@
         fd.append('name', val('name'));
         fd.append('email', val('email'));
         fd.append('phone', val('phone'));
+        fd.append('plz', val('plz'));
         fd.append('consent', $('#consent').checked ? '1' : '0');
         state.photos.forEach(function (p, i) {
           fd.append('photos[]', p.blob, 'foto-' + (i + 1) + '.jpg');
@@ -765,7 +790,10 @@
       state = { tab: 'hsn', brand: '', brandHsns: [], hsnVehicle: null, viaHsn: false, photos: [] };
       brandsLoaded = false;
       topBrandsData = null;
-      form.reset(); renderPhotos(); search.value = '';
+      form.reset();
+      $('#fahrbereitText').textContent = $('#fahrbereit').checked ? 'Ja' : 'Nein';
+      $('#unfallfreiText').textContent = $('#unfallfrei').checked ? 'Ja' : 'Nein';
+      renderPhotos(); search.value = '';
       startLogged = false;
       $('#brandSel').innerHTML = '';
       $('#modelList').innerHTML = '';
@@ -833,6 +861,177 @@
     }
   }
 
+  /* ---------- Kontakt-Popup: gleiche Sitzungs- und Bot-Sicherheit ---------- */
+  function initContact() {
+    var dialog = $('#contactDialog'), form = $('#contactForm');
+    if (!dialog || !form) return;
+    var main = $('#contactMain'), success = $('#contactSuccess'), submitBtn = $('#contactSubmit');
+    var nameInput = $('#contactName'), emailInput = $('#contactEmail'), messageInput = $('#contactMessage'), consentInput = $('#contactConsent');
+    var tokenPromise = null, powChallenge = '', powDifficulty = 0, sending = false, lastTrigger = null;
+    var errorFields = { name: ['#e-contactName', nameInput], email: ['#e-contactEmail', emailInput], message: ['#e-contactMessage', messageInput], consent: ['#e-contactConsent', consentInput] };
+
+    function setFieldError(field, message) {
+      var target = errorFields[field];
+      if (!target) return;
+      var el = $(target[0]);
+      el.textContent = message || '';
+      el.classList.toggle('show', !!message);
+      if (message) target[1].setAttribute('aria-invalid', 'true'); else target[1].removeAttribute('aria-invalid');
+    }
+    function clearErrors() {
+      Object.keys(errorFields).forEach(function (field) { setFieldError(field, ''); });
+      $('#contactError').classList.remove('show');
+      $('#contactError').textContent = '';
+    }
+    function showError(message) {
+      var el = $('#contactError');
+      el.textContent = message;
+      el.classList.add('show');
+    }
+    function resetToken() {
+      $('#contactCsrf').value = '';
+      tokenPromise = null;
+      powChallenge = '';
+      powDifficulty = 0;
+    }
+    function ensureToken() {
+      if ($('#contactCsrf').value) return Promise.resolve($('#contactCsrf').value);
+      if (!tokenPromise) {
+        tokenPromise = jsonFetch(API + 'token.php').then(function (d) {
+          if (!d || !d.token || !d.challenge || !d.hp_name || !d.difficulty) throw new Error('kein Token');
+          $('#contactCsrf').value = d.token;
+          $('#contactHp').name = d.hp_name;
+          powChallenge = d.challenge;
+          powDifficulty = Number(d.difficulty);
+          return d.token;
+        }).catch(function (e) { tokenPromise = null; throw e; });
+      }
+      return tokenPromise;
+    }
+    function hasLeadingZeroBits(buffer, difficulty) {
+      var bytes = new Uint8Array(buffer);
+      for (var bit = 0; bit < difficulty; bit++) {
+        if (bytes[bit >> 3] & (1 << (7 - (bit & 7)))) return false;
+      }
+      return true;
+    }
+    function solvePow() {
+      if (!window.crypto || !window.crypto.subtle || !window.TextEncoder || !powChallenge || powDifficulty < 1) return Promise.reject(new Error('pow'));
+      var encoder = new TextEncoder(), nonce = 0;
+      function next() {
+        if (nonce > 20000000) return Promise.reject(new Error('pow'));
+        var candidate = String(nonce++);
+        return window.crypto.subtle.digest('SHA-256', encoder.encode(powChallenge + ':' + candidate)).then(function (buffer) {
+          if (hasLeadingZeroBits(buffer, powDifficulty)) return candidate;
+          if (nonce % 250 === 0) return new Promise(function (resolve) { setTimeout(resolve, 0); }).then(next);
+          return next();
+        });
+      }
+      return next();
+    }
+    function openDialog(trigger) {
+      if (typeof dialog.showModal !== 'function') return false;
+      lastTrigger = trigger;
+      if (!success.hidden) {
+        success.hidden = true;
+        main.hidden = false;
+        $('#contactConfirmWarn').hidden = true;
+      }
+      if (!$('#contactStart').value) $('#contactStart').value = String(Date.now());
+      if (!dialog.open) {
+        dialog.showModal();
+        document.body.classList.add('contact-modal-open');
+      }
+      ensureToken().catch(function () { /* Beim Absenden erneut versuchen. */ });
+      setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 50);
+      return true;
+    }
+    $$('[data-contact-open]').forEach(function (trigger) {
+      trigger.addEventListener('click', function (e) {
+        if (!openDialog(trigger)) return;
+        e.preventDefault();
+        var mb = $('#menuBtn'), mn = $('#mobileNav');
+        if (mb && mn) { mn.hidden = true; mb.setAttribute('aria-expanded', 'false'); }
+      });
+    });
+    $('#contactClose').addEventListener('click', function () { dialog.close(); });
+    $('#contactDone').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('close', function () {
+      document.body.classList.remove('contact-modal-open');
+      if (lastTrigger && lastTrigger.getClientRects().length) lastTrigger.focus({ preventScroll: true });
+    });
+    form.addEventListener('input', function (e) {
+      var field = e.target.name;
+      if (errorFields[field]) setFieldError(field, '');
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (sending) return;
+      clearErrors();
+      var firstInvalid = null;
+      if (nameInput.value.trim().length < 2) { setFieldError('name', 'Bitte geben Sie Ihren Namen an.'); firstInvalid = firstInvalid || nameInput; }
+      if (!emailInput.value.trim() || !emailInput.validity.valid) { setFieldError('email', 'Bitte eine gültige E-Mail-Adresse angeben.'); firstInvalid = firstInvalid || emailInput; }
+      if (messageInput.value.trim().length < 10) { setFieldError('message', 'Bitte schreiben Sie eine Nachricht mit mindestens 10 Zeichen.'); firstInvalid = firstInvalid || messageInput; }
+      if (!consentInput.checked) { setFieldError('consent', 'Bitte stimmen Sie der Datenschutzerklärung zu.'); firstInvalid = firstInvalid || consentInput; }
+      if (firstInvalid) { firstInvalid.focus(); return; }
+
+      sending = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Wird geprüft …';
+      $('#contactStatus').textContent = 'Sicherheitsprüfung …';
+      if (!$('#contactStart').value) $('#contactStart').value = String(Date.now());
+      ensureToken().then(solvePow).then(function (nonce) {
+        var fd = new FormData();
+        fd.append('form_type', 'contact');
+        fd.append('csrf_token', $('#contactCsrf').value);
+        var hp = $('#contactHp');
+        fd.append(hp.name || 'website', hp.value);
+        fd.append('pow_nonce', nonce);
+        fd.append('sv_start', $('#contactStart').value);
+        fd.append('name', nameInput.value.trim());
+        fd.append('email', emailInput.value.trim());
+        fd.append('message', messageInput.value);
+        fd.append('consent', consentInput.checked ? '1' : '0');
+        submitBtn.textContent = 'Wird gesendet …';
+        $('#contactStatus').textContent = 'Wird gesendet …';
+        return fetch(API + 'send.php', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+      }).then(function (response) {
+        return response.text().then(function (raw) {
+          var data = null;
+          try { data = JSON.parse(raw); } catch (err) { /* kein JSON */ }
+          return { data: data, status: response.status };
+        });
+      }).then(function (result) {
+        var d = result.data;
+        sending = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Nachricht senden';
+        $('#contactStatus').textContent = '';
+        if (d && d.success) {
+          resetToken();
+          $('#contactRef').textContent = d.ref || 'SV-';
+          $('#contactConfirmWarn').hidden = d.confirm_sent !== false;
+          main.hidden = true;
+          success.hidden = false;
+          form.reset();
+          $('#contactStart').value = '';
+          $('#contactSuccessH').focus({ preventScroll: true });
+          return;
+        }
+        if (d && d.error === 'csrf') resetToken();
+        if (d && d.field) setFieldError(d.field, d.error_msg || 'Bitte prüfen Sie Ihre Eingabe.');
+        showError(d && d.error_msg ? d.error_msg : 'Das Senden ist fehlgeschlagen. Bitte versuchen Sie es erneut.');
+      }).catch(function (err) {
+        sending = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Nachricht senden';
+        $('#contactStatus').textContent = '';
+        showError(err && err.message === 'pow' ? 'Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte verwenden Sie einen aktuellen Browser.' : 'Verbindung zum Server fehlgeschlagen. Ihre Nachricht bleibt erhalten. Bitte versuchen Sie es erneut.');
+      });
+    });
+  }
+
   /* ---------- Start ---------- */
   initMenu();
   initHeader();
@@ -840,4 +1039,5 @@
   initCookie();
   initYear();
   initWizard();
+  initContact();
 })();

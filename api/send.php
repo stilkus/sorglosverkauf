@@ -20,6 +20,8 @@
 declare(strict_types=1);
 
 require __DIR__ . '/lib.php';
+require __DIR__ . '/mail.php';
+require __DIR__ . '/contact-handler.php';
 
 require_once __DIR__ . '/lib/phpmailer/Exception.php';
 require_once __DIR__ . '/lib/phpmailer/PHPMailer.php';
@@ -128,6 +130,15 @@ if ($elapsed < 2500 || $elapsed > 24 * 3600 * 1000) {
     sv_json(['success' => false, 'error' => 'time', 'error_msg' => 'Bitte nehmen Sie sich einen Moment für die Eingabe und senden Sie dann erneut.'], 400);
 }
 
+/* ---------- Formularart: Kontakt nutzt dieselben Sicherheitsprüfungen ---------- */
+$formType = sv_text($_POST['form_type'] ?? 'vehicle', 20);
+if ($formType === 'contact') {
+    sv_handle_contact($cfg);
+}
+if ($formType !== 'vehicle') {
+    sv_json(['success' => false, 'error' => 'validation', 'error_msg' => 'Unbekannte Formularart.'], 400);
+}
+
 /* ---------- Felder ---------- */
 $Gears = ['Schaltgetriebe', 'Automatik'];
 $Fuels = ['Benzin', 'Diesel', 'Hybrid', 'Elektro', 'Autogas (LPG)', 'Erdgas (CNG)'];
@@ -140,6 +151,10 @@ $make   = sv_text($_POST['make'] ?? '', 60);
 $model  = sv_text($_POST['model'] ?? '', 80);
 $year   = sv_text($_POST['year'] ?? '', 8);
 $km     = sv_text($_POST['km'] ?? '', 9);
+$tuv    = sv_text($_POST['tuv'] ?? '', 7);
+$roadworthy = (string) ($_POST['fahrbereit'] ?? '0');
+$accidentFree = (string) ($_POST['unfallfrei'] ?? '0');
+$priceSuggestion = sv_text($_POST['price_suggestion'] ?? '', 7);
 $gear   = sv_text($_POST['gear'] ?? '', 20);
 $fuel   = sv_text($_POST['fuel'] ?? '', 20);
 $cond   = sv_text($_POST['cond'] ?? '', 20);
@@ -147,6 +162,7 @@ $notes  = sv_text($_POST['notes'] ?? '', 800);
 $name   = sv_text($_POST['name'] ?? '', 80);
 $email  = sv_text($_POST['email'] ?? '', 120);
 $phone  = sv_text($_POST['phone'] ?? '', 25);
+$plz    = sv_text($_POST['plz'] ?? '', 5);
 $consent = (string) ($_POST['consent'] ?? '');
 
 function sv_field_error(string $field, string $msg): void
@@ -175,6 +191,15 @@ if (!preg_match('/^(199\d|20[01]\d|202\d|203\d)$/', $year) && $year !== 'vor 199
 if (!preg_match('/^\d{1,6}$/', $km)) {
     sv_field_error('km', 'Kilometerstand darf nur Ziffern enthalten (z. B. 128000).');
 }
+if ($tuv !== '' && !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $tuv)) {
+    sv_field_error('tuv', 'Bitte ein gültiges TÜV-Datum angeben.');
+}
+if (!in_array($roadworthy, ['0', '1'], true) || !in_array($accidentFree, ['0', '1'], true)) {
+    sv_json(['success' => false, 'error' => 'validation', 'error_msg' => 'Ungültige Fahrzeugangaben.'], 400);
+}
+if ($priceSuggestion !== '' && !preg_match('/^\d{1,7}$/', $priceSuggestion)) {
+    sv_field_error('priceSuggestion', 'Preisvorschlag darf nur ganze Eurobeträge enthalten.');
+}
 if (!in_array($gear, $Gears, true)) {
     sv_field_error('gear', 'Bitte das Getriebe wählen.');
 }
@@ -193,6 +218,9 @@ if (!filter_var($emailRaw, FILTER_VALIDATE_EMAIL)) {
 }
 if ($phone !== '' && !preg_match('/^[\d\s()+\-\/]{6,25}$/', $phone)) {
     sv_field_error('phone', 'Bitte eine gültige Telefonnummer eingeben (nur Ziffern, + - ( ) /).');
+}
+if (!preg_match('/^\d{5}$/', $plz)) {
+    sv_field_error('plz', 'Bitte eine gültige fünfstellige PLZ angeben.');
 }
 if ($consent !== '1') {
     sv_field_error('consent', 'Bitte stimmen Sie der Datenschutzerklärung zu.');
@@ -294,6 +322,10 @@ $lead = [
         'model' => $model,
         'year' => $year,
         'km' => $km,
+        'tuv' => $tuv,
+        'roadworthy' => $roadworthy === '1',
+        'accident_free' => $accidentFree === '1',
+        'price_suggestion' => $priceSuggestion,
         'gear' => $gear,
         'fuel' => $fuel,
         'cond' => $cond,
@@ -301,6 +333,7 @@ $lead = [
         'name' => $name,
         'email' => $emailRaw,
         'phone' => $phone,
+        'plz' => $plz,
         'consent' => $consent === '1',
     ],
     'photos' => $storedPhotos,
@@ -310,6 +343,10 @@ file_put_contents($leadDir . '/lead.json', json_encode($lead, JSON_PRETTY_PRINT 
 
 /* ---------- E-Mail-Inhalte (ohne IP/UA/Referrer) ---------- */
 $kmFmt = preg_replace('/\B(?=(\d{3})+(?!\d))/', '.', $km) . ' km';
+$tuvFmt = $tuv !== '' ? substr($tuv, 5, 2) . '/' . substr($tuv, 0, 4) : 'nicht angegeben';
+$priceFmt = $priceSuggestion !== '' ? preg_replace('/\B(?=(\d{3})+(?!\d))/', '.', $priceSuggestion) . ' €' : 'nicht angegeben';
+$roadworthyFmt = $roadworthy === '1' ? 'Ja' : 'Nein';
+$accidentFreeFmt = $accidentFree === '1' ? 'Ja' : 'Nein';
 $vehicleLine = $make . ' ' . $model . ($hsn !== '' && $tsn !== '' ? ' (HSN ' . $hsn . ' / TSN ' . $tsn . ')' : '');
 
 $subjectBiz = '[' . $ref . '] Auto-Anfrage: ' . $make . ' ' . $model . ' (' . $year . ')';
@@ -320,11 +357,16 @@ $bizBody = "Neue Anfrage über sorglosverkauf.de\n\n"
     . "=== Kontaktdaten ===\n"
     . "Name: " . $name . "\n"
     . "E-Mail: " . $emailRaw . "\n"
-    . "Telefon: " . ($phone !== '' ? $phone : 'nicht angegeben') . "\n\n"
+    . "Telefon: " . ($phone !== '' ? $phone : 'nicht angegeben') . "\n"
+    . "PLZ des Abholorts: " . $plz . "\n\n"
     . "=== Fahrzeug ===\n"
     . "Fahrzeug: " . $vehicleLine . "\n"
     . "Baujahr/Erstzulassung: " . $year . "\n"
     . "Kilometerstand: " . $kmFmt . "\n"
+    . "TÜV: " . $tuvFmt . "\n"
+    . "Fahrbereit: " . $roadworthyFmt . "\n"
+    . "Unfallfrei: " . $accidentFreeFmt . "\n"
+    . "Preisvorschlag: " . $priceFmt . "\n"
     . "Getriebe: " . $gear . "\n"
     . "Kraftstoff: " . $fuel . "\n"
     . "Herkunft der Angaben: " . ($hsn !== '' && $tsn !== '' ? 'HSN/TSN-Abfrage' : 'manuelle Eingabe') . "\n\n"
@@ -339,21 +381,26 @@ $bizBody = "Neue Anfrage über sorglosverkauf.de\n\n"
     . "Die Anfrage wurde zusätzlich gesichert: data/leads/" . $ref . "\n";
 
 $offerTime = (string) ($cfg['offer_time'] ?? '[Zeitraum festlegen, z. B. innerhalb eines Werktags]');
-$custBody = "Guten Tag " . $name . ",\n\n"
-    . "wir haben Ihre Anfrage erhalten. Ihre Anfragenummer lautet: " . $ref . "\n\n"
-    . "Ihr Fahrzeug: " . $vehicleLine . "\n"
-    . "Baujahr: " . $year . " · Kilometerstand: " . $kmFmt . "\n\n"
-    . "Wie geht es weiter?\n"
-    . "1. Wir sehen uns Ihre Angaben und Fotos an.\n"
-    . "2. Sie erhalten ein unverbindliches Angebot " . $offerTime . ".\n"
-    . "3. Wenn das Angebot passt, vereinbaren wir einen Termin für die Übergabe.\n\n"
-    . "Das Angebot ist kostenlos und unverbindlich. Sie müssen nicht zusagen.\n\n"
-    . "Wenn Sie diese Anfrage nicht selbst abgeschickt haben, antworten Sie bitte kurz auf diese "
-    . "E-Mail, damit wir die Angaben löschen.\n\n"
-    . "Ihr Team von " . ($cfg['business_name'] ?? 'Sorglosverkauf') . "\n";
+$custRows = [
+    ['label' => 'Marke', 'value' => $make],
+    ['label' => 'Modell', 'value' => $model],
+    ['label' => 'Baujahr', 'value' => $year],
+    ['label' => 'Kilometerstand', 'value' => $kmFmt],
+    ['label' => 'TÜV', 'value' => $tuvFmt],
+    ['label' => 'Fahrbereit', 'value' => $roadworthyFmt],
+    ['label' => 'Unfallfrei', 'value' => $accidentFreeFmt],
+    ['label' => 'Preisvorschlag', 'value' => $priceFmt],
+    ['label' => 'Getriebe', 'value' => $gear],
+    ['label' => 'Kraftstoff', 'value' => $fuel],
+    ['label' => 'Zustand', 'value' => $cond],
+    ['label' => 'Hinweise', 'value' => $notes !== '' ? $notes : 'Keine', 'multiline' => true],
+    ['label' => 'PLZ', 'value' => $plz],
+];
+$custBody = sv_customer_email_text('vehicle', $name, $ref, $custRows, $offerTime);
+$custHtml = sv_customer_email_html('vehicle', $name, $ref, $custRows, $offerTime);
 
 /* ---------- Versand: SMTP (PHPMailer), Fallback mail() ---------- */
-function sv_send_mail(array $cfg, string $to, string $toName, string $subject, string $body, string $replyTo = '', array $attachments = [], ?string &$error = null): bool
+function sv_send_mail(array $cfg, string $to, string $toName, string $subject, string $body, string $replyTo = '', array $attachments = [], ?string &$error = null, string $htmlBody = ''): bool
 {
     $error = null;
     $smtpError = '';
@@ -393,8 +440,14 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
                 $mail->addReplyTo($replyTo);
             }
             $mail->Subject = $subject;
-            $mail->Body = $body;
-            $mail->isHTML(false);
+            if ($htmlBody !== '') {
+                $mail->isHTML(true);
+                $mail->Body = $htmlBody;
+                $mail->AltBody = $body;
+            } else {
+                $mail->isHTML(false);
+                $mail->Body = $body;
+            }
             $mail->Timeout = 15;
             foreach ($attachments as $a) {
                 $mail->addAttachment($a['path'], $a['name']);
@@ -419,13 +472,32 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
         . ($replyTo !== '' ? 'Reply-To: ' . $replyTo . $eol : '')
         . 'MIME-Version: 1.0' . $eol;
     $bodyOut = $body;
+    $alternativeBoundary = '';
+    $alternativeBody = '';
+    if ($htmlBody !== '') {
+        $alternativeBoundary = 'sv-alt-' . bin2hex(random_bytes(16));
+        $alternativeBody = '--' . $alternativeBoundary . $eol
+            . 'Content-Type: text/plain; charset=UTF-8' . $eol
+            . 'Content-Transfer-Encoding: base64' . $eol . $eol
+            . chunk_split(base64_encode($body)) . $eol
+            . '--' . $alternativeBoundary . $eol
+            . 'Content-Type: text/html; charset=UTF-8' . $eol
+            . 'Content-Transfer-Encoding: base64' . $eol . $eol
+            . chunk_split(base64_encode($htmlBody)) . $eol
+            . '--' . $alternativeBoundary . '--' . $eol;
+    }
     if ($attachments) {
         $boundary = 'sv-' . bin2hex(random_bytes(16));
         $headers .= 'Content-Type: multipart/mixed; boundary="' . $boundary . '"' . $eol;
-        $bodyOut = '--' . $boundary . $eol
-            . 'Content-Type: text/plain; charset=UTF-8' . $eol
-            . 'Content-Transfer-Encoding: base64' . $eol . $eol
-            . chunk_split(base64_encode($body)) . $eol;
+        $bodyOut = '--' . $boundary . $eol;
+        if ($alternativeBody !== '') {
+            $bodyOut .= 'Content-Type: multipart/alternative; boundary="' . $alternativeBoundary . '"' . $eol . $eol
+                . $alternativeBody;
+        } else {
+            $bodyOut .= 'Content-Type: text/plain; charset=UTF-8' . $eol
+                . 'Content-Transfer-Encoding: base64' . $eol . $eol
+                . chunk_split(base64_encode($body)) . $eol;
+        }
         foreach ($attachments as $a) {
             $content = @file_get_contents($a['path']);
             if ($content === false) {
@@ -439,6 +511,9 @@ function sv_send_mail(array $cfg, string $to, string $toName, string $subject, s
                 . chunk_split(base64_encode($content)) . $eol;
         }
         $bodyOut .= '--' . $boundary . '--' . $eol;
+    } elseif ($alternativeBody !== '') {
+        $headers .= 'Content-Type: multipart/alternative; boundary="' . $alternativeBoundary . '"' . $eol;
+        $bodyOut = $alternativeBody;
     } else {
         $headers .= 'Content-Type: text/plain; charset=UTF-8' . $eol . 'Content-Transfer-Encoding: base64' . $eol;
         $bodyOut = chunk_split(base64_encode($body));
@@ -471,7 +546,7 @@ foreach ($storedPhotos as $p) {
 $bizError = null;
 $custError = null;
 $bizSent = sv_send_mail($cfg, (string) $cfg['notify_email'], (string) ($cfg['business_name'] ?? 'Sorglosverkauf'), $subjectBiz, $bizBody, $emailRaw, $attachments, $bizError);
-$custSent = sv_send_mail($cfg, $emailRaw, $name, 'Ihre Anfrage bei ' . ($cfg['business_name'] ?? 'Sorglosverkauf') . ' – ' . $ref, $custBody, (string) $cfg['notify_email'], [], $custError);
+$custSent = sv_send_mail($cfg, $emailRaw, $name, 'Ihre Anfrage bei ' . ($cfg['business_name'] ?? 'Sorglosverkauf') . ' – ' . $ref, $custBody, (string) $cfg['notify_email'], [], $custError, $custHtml);
 if (!$bizSent) {
     error_log('[SV] Geschäftsmail fehlgeschlagen, Lead liegt in data/leads/' . $ref);
 }

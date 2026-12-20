@@ -37,7 +37,7 @@
 
 <link rel="preload" as="image" href="/assets/img/sorglosverkauf-mark.png">
 <script src="/assets/js/loader.js?v=20261220-5"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261220-8">
+<link rel="stylesheet" href="assets/css/style.css?v=20261220-9">
 
 <script type="application/ld+json">
 {
@@ -114,7 +114,7 @@
       <a href="#ankauf">Was wir kaufen</a>
       <a href="#leistungen">Leistungen</a>
       <a href="#faq">Fragen</a>
-      <a href="#kontakt">Kontakt</a>
+      <a href="#kontakt" data-contact-open>Kontakt</a>
     </nav>
     <div class="hd-act"><a class="btn btn-cta btn-sm" href="#anfrage" data-focus-wizard>Angebot anfragen</a></div>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav">Menü</button>
@@ -127,7 +127,7 @@
     <a href="#ankauf">Was wir kaufen</a>
     <a href="#leistungen">Leistungen</a>
     <a href="#faq">Fragen</a>
-    <a href="#kontakt">Kontakt</a>
+    <a href="#kontakt" data-contact-open>Kontakt</a>
   </nav>
 </div>
 
@@ -159,7 +159,7 @@
     <div class="req-side">
       <p class="kicker">Anfrage</p>
       <h2 id="h-anfrage">Was ist Ihr Auto wert?</h2>
-      <p>Das Formular hat sechs Schritte. Für ein erstes Angebot brauchen wir die Fahrzeugdaten und Ihre Kontaktdaten.</p>
+      <p>Das Formular hat sieben Schritte. Für ein erstes Angebot brauchen wir die Fahrzeugdaten und Ihre Kontaktdaten.</p>
       <ul>
         <li><b>1</b><span>Fahrzeugschein: Dort stehen HSN und TSN.</span></li>
         <li><b>2</b><span>Kilometerstand und Baujahr.</span></li>
@@ -170,8 +170,8 @@
     <div id="wizardDesktopHost">
     <section class="wizard" id="wizard" aria-labelledby="wizTitle">
       <div id="wizardMain">
-        <div class="wz-top"><strong id="wizTitle">Fahrzeugbewertung</strong><span id="wizCount" aria-live="polite">Schritt 1 von 6: Fahrzeug</span></div>
-        <div class="segs" id="wizProgress" role="progressbar" aria-labelledby="wizTitle" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="wz-top"><strong id="wizTitle">Fahrzeugbewertung</strong><span id="wizCount" aria-live="polite">Schritt 1 von 7: Fahrzeug</span></div>
+        <div class="segs" id="wizProgress" role="progressbar" aria-labelledby="wizTitle" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
         <form id="wizForm" novalidate autocomplete="on">
 
@@ -272,6 +272,23 @@
           </div>
 
           <div class="step" id="step-4" hidden>
+            <h2 class="step-h" tabindex="-1">TÜV und Wunschpreis</h2>
+            <p class="step-sub">Diese Angaben helfen uns bei einer genaueren Einschätzung.</p>
+            <div class="field">
+              <label for="tuv">TÜV gültig bis <span class="opt">(freiwillig)</span></label>
+              <input class="input" id="tuv" name="tuv" type="month" autocomplete="off" aria-describedby="e-tuv">
+              <p class="field-error" id="e-tuv" role="alert"></p>
+            </div>
+            <div class="opt-row vehicle-toggle"><div><strong>Fahrbereit</strong><span id="fahrbereitText">Ja</span></div><label class="switch"><span class="visually-hidden">Fahrzeug ist fahrbereit</span><input type="checkbox" id="fahrbereit" name="fahrbereit" checked><i></i></label></div>
+            <div class="opt-row vehicle-toggle"><div><strong>Unfallfrei</strong><span id="unfallfreiText">Nein</span></div><label class="switch"><span class="visually-hidden">Fahrzeug ist unfallfrei</span><input type="checkbox" id="unfallfrei" name="unfallfrei"><i></i></label></div>
+            <div class="field field-last">
+              <label for="priceSuggestion">Preisvorschlag in Euro <span class="opt">(freiwillig)</span></label>
+              <input class="input" id="priceSuggestion" name="price_suggestion" inputmode="numeric" maxlength="7" placeholder="z. B. 4500" autocomplete="off" aria-describedby="e-priceSuggestion">
+              <p class="field-error" id="e-priceSuggestion" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="step" id="step-5" hidden>
             <h2 class="step-h" tabindex="-1">Zustand und Fotos</h2>
             <p class="step-sub">Beschreiben Sie bitte auch Schäden und vorhandene Mängel.</p>
             <fieldset class="field bare">
@@ -301,7 +318,7 @@
             </div>
           </div>
 
-          <div class="step" id="step-5" hidden>
+          <div class="step" id="step-6" hidden>
             <h2 class="step-h" tabindex="-1">Wie erreichen wir Sie?</h2>
             <p class="step-sub">Dorthin schicken wir das Angebot.</p>
             <div class="field">
@@ -316,8 +333,13 @@
             </div>
             <div class="field">
               <label for="phone">Telefon <span class="opt">(freiwillig, für Rückfragen)</span></label>
-              <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" maxlength="25" aria-describedby="e-phone">
+              <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="next" maxlength="25" aria-describedby="e-phone">
               <p class="field-error" id="e-phone" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="plz">PLZ des Abholorts</label>
+              <input class="input" id="plz" name="plz" inputmode="numeric" autocomplete="postal-code" enterkeyhint="next" maxlength="5" placeholder="z. B. 90408" aria-describedby="e-plz">
+              <p class="field-error" id="e-plz" role="alert"></p>
             </div>
             <div class="field field-last">
               <label class="check" for="consent">
@@ -328,7 +350,7 @@
             </div>
           </div>
 
-          <div class="step" id="step-6" hidden>
+          <div class="step" id="step-7" hidden>
             <h2 class="step-h" tabindex="-1">Bitte noch einmal prüfen</h2>
             <p class="step-sub">Stimmt alles? Mit „Ändern“ springen Sie direkt zur Eingabe.</p>
             <dl class="summary" id="summary"></dl>
@@ -366,6 +388,57 @@
 <dialog class="wizard-modal" id="wizardModal" aria-label="Fahrzeugbewertung">
   <button class="wizard-modal-close" id="wizardClose" type="button" aria-label="Anfrage schließen"><span aria-hidden="true">&times;</span></button>
   <div class="wizard-modal-body" id="wizardModalBody"></div>
+</dialog>
+
+<dialog class="contact-modal" id="contactDialog" aria-labelledby="contactTitle">
+  <div class="dlg-head">
+    <h2 id="contactTitle">Kontakt</h2>
+    <button class="dlg-x" id="contactClose" type="button">Schließen</button>
+  </div>
+  <div class="dlg-body contact-body">
+    <div id="contactMain">
+      <p class="contact-intro">Schreiben Sie uns Ihre Frage. Wir prüfen Ihre Nachricht und melden uns zeitnah bei Ihnen.</p>
+      <form id="contactForm" action="api/send.php" method="post" novalidate>
+        <input type="hidden" name="form_type" value="contact">
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" id="contactHp" tabindex="-1" autocomplete="off"></label></div>
+        <input type="hidden" name="sv_start" id="contactStart" value="">
+        <input type="hidden" name="csrf_token" id="contactCsrf" value="">
+        <div class="field">
+          <label for="contactName">Name</label>
+          <input class="input" id="contactName" name="name" maxlength="80" autocomplete="name" required aria-describedby="e-contactName">
+          <p class="field-error" id="e-contactName" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="contactEmail">E-Mail</label>
+          <input class="input" id="contactEmail" name="email" type="email" maxlength="120" autocomplete="email" required aria-describedby="e-contactEmail">
+          <p class="field-error" id="e-contactEmail" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="contactMessage">Ihre Nachricht</label>
+          <textarea class="input" id="contactMessage" name="message" rows="5" maxlength="2000" required aria-describedby="e-contactMessage"></textarea>
+          <p class="field-error" id="e-contactMessage" role="alert"></p>
+        </div>
+        <div class="field">
+          <label class="check" for="contactConsent">
+            <input type="checkbox" id="contactConsent" name="consent" value="1" aria-describedby="e-contactConsent">
+            <span>Ich habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und bin einverstanden, dass Sie meine Angaben zur Bearbeitung meiner Nachricht verwenden.</span>
+          </label>
+          <p class="field-error" id="e-contactConsent" role="alert"></p>
+        </div>
+        <div class="contact-actions"><button class="btn btn-cta" id="contactSubmit" type="submit">Nachricht senden</button></div>
+        <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
+        <p class="send-error" id="contactError" role="alert"></p>
+        <p class="wz-foot">Kostenlos und unverbindlich.</p>
+      </form>
+    </div>
+    <div class="success" id="contactSuccess" hidden>
+      <p class="kicker">Nachricht eingegangen</p>
+      <h3 id="contactSuccessH" tabindex="-1">Danke, wir haben Ihre Nachricht.</h3>
+      <div class="ref"><small>Referenznummer</small><strong id="contactRef">SV-00000000-000000</strong></div>
+      <p>Wir prüfen Ihre Nachricht und melden uns zeitnah. Eine Bestätigung geht an Ihre E-Mail-Adresse.<span id="contactConfirmWarn" hidden> Die Bestätigungs-E-Mail konnte nicht verschickt werden. Ihre Nachricht wurde trotzdem gespeichert.</span></p>
+      <button class="btn btn-line" id="contactDone" type="button">Schließen</button>
+    </div>
+  </div>
 </dialog>
 
 
@@ -411,7 +484,7 @@
           <div><dt>Wohnmobile</dt><dd>Kastenwagen, Teilintegrierte und Alkoven.</dd></div>
           <div><dt>Oldtimer</dt><dd>Ältere Fahrzeuge, gern mit vorhandenen Unterlagen.</dd></div>
         </dl>
-        <p class="hint mt">Haben Sie einen Anhänger oder ein Sonderfahrzeug? <a href="#kontakt">Kontaktieren Sie uns.</a></p>
+        <p class="hint mt">Haben Sie einen Anhänger oder ein Sonderfahrzeug? <a href="#kontakt" data-contact-open>Kontaktieren Sie uns.</a></p>
       </div>
     </div>
     <div class="buy-gallery">
@@ -503,7 +576,7 @@
           <li><a href="#ablauf">Ablauf</a></li>
           <li><a href="#ankauf">Was wir kaufen</a></li>
           <li><a href="#faq">Fragen</a></li>
-          <li><a href="#kontakt">Kontakt</a></li>
+          <li><a href="#kontakt" data-contact-open>Kontakt</a></li>
         </ul>
       </div>
       <div>
@@ -563,6 +636,6 @@
 </section>
 
 <script src="assets/js/site-config.js?v=20261220-5"></script>
-<script src="assets/js/app.js?v=20261220-5" defer></script>
+<script src="assets/js/app.js?v=20261220-9" defer></script>
 </body>
 </html>

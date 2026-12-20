@@ -34,7 +34,7 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/source-sans-3-latin-400.woff2" crossorigin>
 <link rel="preload" as="image" href="/assets/img/sorglosverkauf-mark.png">
 <script src="/assets/js/loader.js?v=20261220-5"></script>
-<link rel="stylesheet" href="assets/css/style.css?v=20261220-8">
+<link rel="stylesheet" href="assets/css/style.css?v=20261220-9">
 </head>
 <body>
 <div class="site-loader" id="siteLoader" role="status" aria-live="polite"><img src="/assets/img/sorglosverkauf-mark.png" width="1024" height="508" alt=""><span class="visually-hidden">Sorglosverkauf wird geladen</span></div>
@@ -157,6 +157,6 @@ $pageTitle = 'Danke für Ihre Anfrage | Sorglosverkauf';
 </section>
 
 <script src="assets/js/site-config.js?v=20261220-5"></script>
-<script src="assets/js/app.js?v=20261220-5" defer></script>
+<script src="assets/js/app.js?v=20261220-9" defer></script>
 </body>
 </html>
