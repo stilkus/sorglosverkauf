@@ -101,6 +101,11 @@ ErrorDocument 404 /404.html
 # --------------------------------------------------------------------------
 # 8) Kompression
 # --------------------------------------------------------------------------
+# PDF-Dokumente mit korrektem MIME-Typ ausliefern.
+<IfModule mod_mime.c>
+    AddType application/pdf .pdf
+</IfModule>
+
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
 </IfModule>

@@ -278,6 +278,44 @@ textarea.input{min-height:100px;resize:vertical}
 .svc-list dt{font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.05}
 .svc-list dd{margin:0;color:var(--ink-2)}
 
+/* Unterlagen & Muster-Kaufvertrag */
+.paperwork{background:var(--paper-2);border-block:1px solid #D9E1E8}
+.paperwork h2{max-width:18em}
+.paperwork-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);margin-top:42px}
+.paperwork-col h3{margin-bottom:22px}
+.paperwork-contract{border-left:1px solid #D9E1E8;padding-left:clamp(24px,4vw,56px)}
+.paperwork-checklist{list-style:none;margin:0;padding:0;border-top:1px solid #D9E1E8}
+.paperwork-checklist li{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #D9E1E8;color:var(--ink-2);line-height:1.45}
+.paperwork-check{flex:none;color:#1B7A4A;font-family:Arial,sans-serif;font-weight:700;line-height:1.4}
+.paperwork-note{margin-top:18px;color:var(--muted);font-size:.95rem}
+.contract-overview{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;align-items:start}
+.contract-sheet{position:relative;width:120px;aspect-ratio:210/297;padding:12px 10px;background:#FFFFFF;border:1px solid #D9E1E8}
+.contract-sheet img{width:72px;height:auto;margin-bottom:20px}
+.contract-muster{position:absolute;top:36px;right:10px;color:#5A6B7C;font:600 .5rem/1 var(--body);letter-spacing:.16em}
+.contract-sheet-title{display:block;width:70%;height:4px;margin-bottom:10px;background:#0F2438}
+.contract-line{display:block;height:2px;margin:6px 0;background:#D9E1E8}
+.contract-line:nth-last-child(2){width:84%}
+.contract-line:last-child{width:62%}
+.contract-highlights{list-style:none;margin:0;padding:0}
+.contract-highlights li{position:relative;padding-left:16px;margin-bottom:14px;color:var(--ink-2);font-size:.95rem;line-height:1.45}
+.contract-highlights li:last-child{margin-bottom:0}
+.contract-highlights li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:#1B7A4A}
+.paperwork-cta{margin-top:20px}
+.paperwork-caption{margin-top:8px;color:var(--muted);font-size:.9rem}
+.faq-doc-link{font-size:.92em;color:var(--brand);text-decoration-thickness:1px}
+@media (max-width:900px){
+  .paperwork-grid{grid-template-columns:1fr}
+  .paperwork-contract{border-left:0;border-top:1px solid #D9E1E8;padding-left:0;padding-top:32px}
+}
+@media (max-width:620px){
+  .paperwork-cta{width:100%;padding-inline:16px;text-align:center}
+}
+@media (max-width:420px){
+  .contract-overview{grid-template-columns:1fr}
+  .contract-sheet{width:110px}
+  .contract-highlights{margin-top:4px}
+}
+
 /* Stimmen */
 .voices{background:var(--paper-2);border-block:1px solid var(--line)}
 .voices-note{border:1.5px dashed var(--ink-2);background:var(--ph);color:var(--ph-ink);border-radius:var(--r-input);padding:14px 18px;margin:24px 0 40px;max-width:760px;font-size:1rem}
